@@ -1,0 +1,371 @@
+@model FakeCoursera.Models.ViewModels.UserCourseDetailViewModel
+@{
+    ViewData["Title"] = Model.Title;
+    var navModel = ViewBag.UserNav as FakeCoursera.Models.ViewModels.UserNavbarViewModel;
+    var nextLesson = Model.Modules
+        .SelectMany(m => m.Lessons)
+        .FirstOrDefault(l => !l.IsCompleted);
+}
+
+@if (navModel != null)
+{
+    @await Html.PartialAsync("~/Views/Shared/_UserNavbar.cshtml", navModel)
+}
+
+<style>
+    @@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap');
+
+    :root {
+        --fc-bg: #0d0d11;
+        --fc-surface: #15151d;
+        --fc-card: #1b1b26;
+        --fc-border: #2a2a38;
+        --fc-text: #f5f5f7;
+        --fc-muted: #9ea3b4;
+        --fc-accent: #c1121f;
+        --fc-accent-strong: #e12b38;
+        --fc-success: #2fa24f;
+        --fc-warning: #f5aa1f;
+    }
+
+    .course-page * {
+        font-family: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+
+    .course-page {
+        background: var(--fc-bg);
+        min-height: 100vh;
+        color: var(--fc-text);
+        padding-bottom: 4rem;
+    }
+
+    .course-page .container-xl {
+        padding-top: 3rem;
+    }
+
+    .course-hero {
+        background: var(--fc-surface);
+        border-radius: 22px;
+        padding: 2.6rem;
+        border: 1px solid var(--fc-border);
+        box-shadow: 0 24px 46px rgba(0, 0, 0, 0.35);
+    }
+
+    .course-hero .badge-track {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: rgba(193, 18, 31, 0.16);
+        color: var(--fc-accent);
+        padding: 0.38rem 0.95rem;
+        border-radius: 18px;
+        font-size: 0.78rem;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        font-weight: 600;
+    }
+
+    .course-hero h1 {
+        font-size: 2.4rem;
+        font-weight: 700;
+    }
+
+    .course-subtitle {
+        color: var(--fc-muted);
+        max-width: 760px;
+        font-size: 1.02rem;
+    }
+
+    .course-meta {
+        display: flex;
+        gap: 0.85rem;
+        flex-wrap: wrap;
+        font-size: 0.82rem;
+        letter-spacing: 0.08em;
+    }
+
+    .course-meta span {
+        background: rgba(255, 255, 255, 0.05);
+        padding: 0.42rem 0.95rem;
+        border-radius: 999px;
+        color: var(--fc-accent);
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+    }
+
+    .progress-track {
+        height: 10px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.08);
+        overflow: hidden;
+    }
+
+    .progress-value {
+        height: 100%;
+        background: var(--fc-accent);
+        border-radius: 999px;
+        transition: width 0.6s ease;
+    }
+
+    .cta-buttons .btn {
+        border-radius: 12px;
+        padding: 0.6rem 1.35rem;
+        font-weight: 600;
+    }
+
+    .module-card {
+        background: var(--fc-card);
+        border-radius: 18px;
+        border: 1px solid var(--fc-border);
+        margin-bottom: 1.35rem;
+        overflow: hidden;
+    }
+
+    .module-header {
+        padding: 1.4rem 1.6rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        cursor: pointer;
+        transition: background 0.2s ease;
+    }
+
+    .module-header:hover {
+        background: rgba(193, 18, 31, 0.14);
+    }
+
+    .module-header h3 {
+        margin: 0;
+        font-size: 1.1rem;
+        font-weight: 600;
+    }
+
+    .module-body {
+        padding: 0 1.6rem 1.5rem;
+        background: rgba(21, 21, 29, 0.82);
+    }
+
+    .lesson-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.95rem 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .lesson-row:last-child {
+        border-bottom: none;
+    }
+
+    .lesson-info {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+        color: var(--fc-muted);
+    }
+
+    .lesson-info strong {
+        color: var(--fc-text);
+    }
+
+    .lesson-actions a {
+        border-radius: 12px;
+        padding: 0.45rem 1.05rem;
+        font-weight: 600;
+    }
+
+    .badge-status {
+        font-size: 0.74rem;
+        text-transform: uppercase;
+        letter-spacing: 0.09em;
+        border-radius: 999px;
+        padding: 0.32rem 0.8rem;
+        font-weight: 600;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .badge-completed { background: rgba(47, 162, 79, 0.16); color: var(--fc-success); }
+    .badge-lock { background: rgba(158, 163, 180, 0.18); color: #c5cbdd; }
+
+    .empty-state {
+        background: var(--fc-card);
+        border-radius: 18px;
+        padding: 2.6rem;
+        text-align: center;
+        color: var(--fc-muted);
+        border: 1px solid rgba(193, 18, 31, 0.22);
+    }
+
+    .certificate-banner {
+        border-left: 4px solid var(--fc-accent);
+        background: rgba(193, 18, 31, 0.16);
+        color: var(--fc-accent-strong);
+        border-radius: 16px;
+        padding: 1.2rem 1.5rem;
+    }
+</style>
+
+<div class="course-page">
+    <div class="container-xl">
+        <div class="course-hero mb-5">
+            <div class="badge-track mb-3">
+                <i class="fas fa-signal"></i>
+                <span>@Model.Level</span>
+            </div>
+            <h1>@Model.Title</h1>
+            <p class="mt-3" style="color: rgba(249, 250, 251, 0.75); max-width: 720px;">@Model.Description</p>
+
+            <div class="course-meta mt-4">
+                <span><i class="fas fa-book me-1"></i>@Model.Modules.Count module(s)</span>
+                <span><i class="fas fa-layer-group me-1"></i>Total lessons: @Model.Modules.Sum(m => m.Lessons.Count)</span>
+            </div>
+
+            <div class="mt-4">
+                <div class="progress-track">
+                    <div class="progress-value" style="width: @Model.ProgressPercentage%;"></div>
+                </div>
+                <div class="d-flex justify-content-between mt-2" style="color: rgba(249, 250, 251, 0.65);">
+                    <span>Progress</span>
+                    <span>@Model.ProgressPercentage%</span>
+                </div>
+            </div>
+
+            <div class="cta-buttons d-flex flex-wrap gap-3 mt-4">
+                @if (Model.IsEnrolled)
+                {
+                    if (nextLesson != null)
+                    {
+                        <a asp-controller="Learning" asp-action="Lesson" asp-route-courseId="@Model.CourseId" asp-route-lessonId="@nextLesson.LessonId" class="btn btn-warning text-dark">
+                            <i class="fas fa-play me-2"></i>Resume Lesson
+                        </a>
+                    }
+                    else if (Model.HasQuiz)
+                    {
+                        <a asp-controller="Learning" asp-action="Quiz" asp-route-courseId="@Model.CourseId" class="btn btn-warning text-dark">
+                            <i class="fas fa-clipboard-check me-2"></i>Take Final Quiz
+                        </a>
+                    }
+                }
+                else
+                {
+                    <form asp-controller="Learning" asp-action="Enroll" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="courseId" value="@Model.CourseId" />
+                        <button type="submit" class="btn btn-warning text-dark">
+                            <i class="fas fa-plus-circle me-2"></i>Enroll in Course
+                        </button>
+                    </form>
+                }
+
+                <a asp-controller="Learning" asp-action="Courses" class="btn btn-outline-light">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Catalog
+                </a>
+
+                @if (!string.IsNullOrEmpty(Model.CertificateUrl))
+                {
+                    <a href="@Model.CertificateUrl" target="_blank" class="btn btn-outline-light">
+                        <i class="fas fa-award me-2"></i>View Certificate
+                    </a>
+                }
+            </div>
+        </div>
+
+        @if (!Model.IsEnrolled)
+        {
+            <div class="empty-state">
+                <i class="fas fa-lock fa-2x mb-3"></i>
+                <div>Enroll to unlock all lessons, track progress, and earn the course certificate.</div>
+            </div>
+        }
+        else if (!Model.Modules.Any())
+        {
+            <div class="empty-state">
+                <i class="fas fa-layer-group fa-2x mb-3"></i>
+                <div>Modules are not available yet. Check back soon!</div>
+            </div>
+        }
+        else
+        {
+            <div class="row">
+                <div class="col-12 col-lg-8">
+                    @foreach (var module in Model.Modules)
+                    {
+                        <div class="module-card">
+                            <div class="module-header" data-bs-toggle="collapse" data-bs-target="#module-@module.ModuleId" aria-expanded="true">
+                                <h3>@module.Title</h3>
+                                <div class="badge-status" style="background: rgba(255, 255, 255, 0.08); color: rgba(249, 250, 251, 0.75);">
+                                    <i class="fas fa-chart-pie me-2"></i>@module.ProgressPercentage%
+                                </div>
+                            </div>
+                            <div class="collapse show" id="module-@module.ModuleId">
+                                <div class="module-body">
+                                    @foreach (var lesson in module.Lessons)
+                                    {
+                                        <div class="lesson-row">
+                                            <div class="lesson-info">
+                                                <div style="font-weight: 600;">@lesson.Title</div>
+                                                <div style="color: rgba(249, 250, 251, 0.6); font-size: 0.85rem;">Lesson ID: @lesson.LessonId</div>
+                                            </div>
+                                            <div class="d-flex align-items-center gap-3">
+                                                @if (lesson.IsCompleted)
+                                                {
+                                                    <span class="badge-status badge-completed"><i class="fas fa-check me-1"></i>Done</span>
+                                                }
+                                                <div class="lesson-actions">
+                                                    <a asp-controller="Learning" asp-action="Lesson" asp-route-courseId="@Model.CourseId" asp-route-lessonId="@lesson.LessonId" class="btn btn-sm btn-outline-light">
+                                                        <i class="fas fa-book-open"></i>
+                                                    </a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <div class="col-12 col-lg-4">
+                    @if (Model.HasQuiz)
+                    {
+                        <div class="course-hero" style="padding: 1.75rem; background: rgba(249, 115, 22, 0.1); border-color: rgba(249, 115, 22, 0.4);">
+                            <div class="badge-track" style="background: rgba(16, 185, 129, 0.18); color: #10b981;">
+                                <i class="fas fa-clipboard-check"></i>
+                                <span>Final Assessment</span>
+                            </div>
+                            <h3 class="mt-3" style="font-size: 1.25rem;">Course Quiz</h3>
+                            <p style="color: rgba(249, 250, 251, 0.75);">Score at least @Model.PassingScore% to earn your certificate.</p>
+                            @if (Model.QuizPassed)
+                            {
+                                <div class="badge-status" style="background: rgba(16, 185, 129, 0.22); color: #10b981;">
+                                    <i class="fas fa-check me-2"></i>Quiz passed
+                                </div>
+                            }
+                            else
+                            {
+                                <a asp-controller="Learning" asp-action="Quiz" asp-route-courseId="@Model.CourseId" class="btn btn-warning text-dark mt-3">
+                                    <i class="fas fa-play me-2"></i>Start Quiz
+                                </a>
+                            }
+                        </div>
+                    }
+
+                    @if (!string.IsNullOrEmpty(Model.CertificateUrl))
+                    {
+                        <div class="certificate-banner mt-4">
+                            <div style="font-weight: 600;">Certificate Available</div>
+                            <p class="mb-2">Download your official FakeCoursera certificate and celebrate your accomplishment.</p>
+                            <a href="@Model.CertificateUrl" target="_blank" class="btn btn-sm btn-warning text-dark">
+                                <i class="fas fa-download me-2"></i>Download PDF
+                            </a>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<script src="https://kit.fontawesome.com/63dcdf9399.js" crossorigin="anonymous"></script>

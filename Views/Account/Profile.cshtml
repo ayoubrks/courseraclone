@@ -1,0 +1,196 @@
+@model FakeCoursera.Models.User
+@{
+    ViewData["Title"] = "Profile";
+    var navModel = ViewBag.UserNav as FakeCoursera.Models.ViewModels.UserNavbarViewModel;
+}
+
+@if (navModel != null)
+{
+    @await Html.PartialAsync("~/Views/Shared/_UserNavbar.cshtml", navModel)
+}
+
+<style>
+    @@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap');
+
+    :root {
+        --fc-bg: #0d0d11;
+        --fc-surface: #15151d;
+        --fc-border: #2a2a38;
+        --fc-text: #f5f5f7;
+        --fc-muted: #9ea3b4;
+        --fc-accent: #c1121f;
+        --fc-accent-strong: #e12b38;
+    }
+
+    .profile-page * {
+        font-family: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+
+    .profile-page {
+        min-height: 100vh;
+        background: var(--fc-bg);
+        color: var(--fc-text);
+        padding-bottom: 4rem;
+    }
+
+    .profile-container {
+        max-width: 720px;
+        margin: 0 auto;
+        padding: 3rem 1.5rem 0;
+    }
+
+    .profile-card {
+        background: var(--fc-surface);
+        border-radius: 24px;
+        padding: 2.6rem;
+        border: 1px solid var(--fc-border);
+        box-shadow: 0 24px 46px rgba(0, 0, 0, 0.35);
+    }
+
+    .profile-header {
+        display: flex;
+        align-items: center;
+        gap: 1.6rem;
+    }
+
+    .profile-avatar {
+        width: 86px;
+        height: 86px;
+        border-radius: 22px;
+        background: rgba(193, 18, 31, 0.18);
+        border: 1px solid rgba(193, 18, 31, 0.38);
+        display: grid;
+        place-items: center;
+        font-size: 2.1rem;
+        color: var(--fc-accent-strong);
+        font-weight: 700;
+    }
+
+    .profile-title {
+        font-size: 2.05rem;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+    }
+
+    .profile-subtitle {
+        color: var(--fc-muted);
+        font-size: 0.95rem;
+    }
+
+    .profile-tagline {
+        margin-top: 0.5rem;
+        color: var(--fc-accent-strong);
+        font-weight: 600;
+    }
+
+    .profile-info {
+        margin-top: 2.6rem;
+        display: grid;
+        gap: 1.6rem;
+    }
+
+    .info-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        padding-bottom: 1.1rem;
+    }
+
+    .info-label {
+        color: var(--fc-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        font-size: 0.74rem;
+        font-weight: 600;
+    }
+
+    .info-value {
+        font-size: 1.05rem;
+        font-weight: 600;
+    }
+
+    .profile-note {
+        margin-top: 1rem;
+        background: rgba(193, 18, 31, 0.16);
+        border-radius: 18px;
+        padding: 1rem 1.2rem;
+        border: 1px solid rgba(193, 18, 31, 0.32);
+        color: var(--fc-accent-strong);
+        font-weight: 600;
+        display: flex;
+        gap: 0.75rem;
+        align-items: flex-start;
+    }
+
+    .profile-actions {
+        margin-top: 3.2rem;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .profile-actions .btn {
+        border-radius: 14px;
+        padding: 0.65rem 1.4rem;
+        font-weight: 600;
+    }
+
+    .btn-logout {
+        background: var(--fc-accent);
+        color: var(--fc-text);
+        border: none;
+    }
+
+    .btn-logout:hover {
+        background: var(--fc-accent-strong);
+    }
+
+    .btn-outline {
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        color: var(--fc-text);
+    }
+
+    .btn-outline:hover {
+        border-color: var(--fc-accent);
+        color: var(--fc-accent);
+        background: rgba(193, 18, 31, 0.15);
+    }
+</style>
+
+<div class="profile-page">
+    <div class="profile-container">
+        <div class="profile-card">
+            <div class="profile-header">
+                <div class="profile-avatar">@((string.IsNullOrWhiteSpace(Model.Username) ? "?" : Model.Username[..1].ToUpperInvariant()))</div>
+                <div>
+                    <div class="profile-title">@Model.Username</div>
+                    <div class="profile-subtitle">Active learner on FakeCoursera</div>
+                </div>
+            </div>
+
+            <div class="profile-info">
+                <div class="info-row">
+                    <div>
+                        <div class="info-label">Email</div>
+                        <div class="info-value">@Model.Email</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="profile-actions">
+                <a asp-controller="Account" asp-action="Dashboard" class="btn btn-outline">
+                    <i class="fas fa-arrow-left me-2"></i>Back to dashboard
+                </a>
+                <form asp-controller="Account" asp-action="Logout" method="post">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-logout">
+                        <i class="fas fa-sign-out-alt me-2"></i>Logout
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://kit.fontawesome.com/63dcdf9399.js" crossorigin="anonymous"></script>

@@ -1,0 +1,46 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - FakeCoursera</title>
+    <script type="importmap"></script>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/FakeCoursera.styles.css" asp-append-version="true" />
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script>
+        firebase.initializeApp({
+            apiKey: "AIzaSyBm_ugzIKf2oBiB_qR7GlduXU5QlAkGsp0",
+            authDomain: "fakecoursera.firebaseapp.com",
+            projectId: "fakecoursera",
+            storageBucket: "fakecoursera.firebasestorage.app",
+            messagingSenderId: "72110832100",
+            appId: "1:72110832100:web:dea8bf97599fe0d1626ff1",
+            measurementId: "G-TP5VJZQ138"
+        });
+    </script>
+</head>
+<body class="fc-body">
+    <div class="app-shell">
+        <main role="main" class="app-main">
+            @RenderBody()
+        </main>
+
+        <footer class="app-footer">
+            <div class="app-footer__inner">
+                <div class="app-footer__brand">&copy; 2025 FakeCoursera</div>
+                <div class="app-footer__links">
+                    <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

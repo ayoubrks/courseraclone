@@ -1,0 +1,1670 @@
+@model FakeCoursera.Models.ViewModels.CourseCreationViewModel
+@{
+    ViewData["Title"] = "Create Course";
+    var currentUser = ViewBag.CurrentUser as FakeCoursera.Models.User;
+}
+
+<header>
+    <nav class="navbar navbar-expand-lg navbar-custom">
+        <div class="container-fluid">
+            <a class="navbar-brand" asp-area="" asp-controller="Account" asp-action="AdminDashboard">
+                <i class="fas fa-graduation-cap me-2"></i>FakeCoursera Admin
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
+                    aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="navbar-collapse collapse d-lg-inline-flex justify-content-between">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="Account" asp-action="AdminDashboard">
+                            <i class="fas fa-tachometer-alt me-1"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="AdminDashboard" asp-action="Manage">
+                            <i class="fas fa-wrench me-1"></i> Manage
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" asp-controller="AdminDashboard" asp-action="Courses">
+                            <i class="fas fa-book me-1"></i> Courses
+                        </a>
+                    </li>
+                </ul>
+                <div class="d-flex align-items-center">
+                    <span class="user-info me-3">
+                        <i class="fas fa-user-circle me-1"></i> @currentUser?.Username
+                    </span>
+                    <a asp-controller="Account" asp-action="AdminProfile" class="btn btn-outline-light">
+                        <i class="fas fa-user"></i> Profile
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+</header>
+
+<style>
+    @@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+    * {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+
+    body {
+        background: #f8fafc;
+        color: #1e293b;
+    }
+
+    :root {
+        --primary: #0f172a;
+        --primary-light: #1e293b;
+        --secondary: #64748b;
+        --accent: #f59e0b;
+        --success: #10b981;
+        --danger: #ef4444;
+        --warning: #f59e0b;
+        --info: #3b82f6;
+        --white: #ffffff;
+        --gray-50: #f8fafc;
+        --gray-100: #f1f5f9;
+        --gray-200: #e2e8f0;
+        --gray-300: #cbd5e1;
+        --gray-400: #94a3b8;
+        --gray-500: #64748b;
+        --gray-600: #475569;
+        --gray-700: #334155;
+        --gray-800: #1e293b;
+        --gray-900: #0f172a;
+    }
+
+    .navbar-custom {
+        background: var(--white);
+        border-bottom: 1px solid var(--gray-200);
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        padding: 1rem 0;
+    }
+
+    .navbar-brand {
+        font-weight: 600;
+        font-size: 1.25rem;
+        color: var(--gray-900) !important;
+        transition: opacity 0.2s ease;
+    }
+
+    .navbar-brand:hover {
+        opacity: 0.8;
+    }
+
+    .nav-link {
+        color: var(--gray-600) !important;
+        font-weight: 500;
+        padding: 0.5rem 1rem !important;
+        border-radius: 0.5rem;
+        transition: all 0.2s ease;
+        margin: 0 0.25rem;
+    }
+
+    .nav-link:hover, .nav-link.active {
+        color: var(--primary) !important;
+        background: var(--gray-100);
+    }
+
+    .page-header {
+        background: linear-gradient(135deg, var(--gray-900) 0%, var(--gray-800) 100%) !important;
+        color: var(--white) !important;
+        border-radius: 1.25rem;
+        padding: 2.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .page-header .card-body {
+        background: transparent !important;
+    }
+
+    .page-header h1 {
+        font-weight: 600;
+        font-size: 2.25rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .page-header p {
+        opacity: 0.9;
+        font-size: 1.125rem;
+        margin: 0;
+    }
+
+    .dashboard-card {
+        border: none;
+        border-radius: 1rem;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        background: var(--white);
+        overflow: hidden;
+        margin-bottom: 1.5rem;
+    }
+
+    .dashboard-card:last-child {
+        margin-bottom: 0;
+    }
+
+    .dashboard-card .card-body {
+        padding: 2rem;
+    }
+
+    .section-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        margin-bottom: 1.25rem;
+        color: var(--gray-800);
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: var(--gray-700);
+    }
+
+    .form-control, .form-select, textarea.form-control {
+        border-radius: 0.75rem;
+        border: 1px solid var(--gray-200);
+        padding: 0.75rem 1rem;
+        transition: border 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .form-control:focus, .form-select:focus, textarea.form-control:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 0.2rem rgba(15, 23, 42, 0.15);
+    }
+
+    .input-hint {
+        font-size: 0.75rem;
+        color: var(--gray-500);
+    }
+
+    .btn-create, .btn-primary-custom {
+        background: var(--success);
+        color: var(--white);
+        padding: 0.65rem 1.5rem;
+        border-radius: 0.75rem;
+        font-weight: 600;
+        border: none;
+        transition: all 0.2s ease;
+    }
+
+    .btn-create:hover, .btn-primary-custom:hover {
+        background: #059669;
+        transform: translateY(-1px);
+    }
+
+    .btn-secondary-custom {
+        background: var(--gray-200);
+        color: var(--gray-800);
+        padding: 0.65rem 1.5rem;
+        border-radius: 0.75rem;
+        font-weight: 600;
+        border: none;
+        transition: all 0.2s ease;
+    }
+
+    .btn-secondary-custom:hover {
+        background: var(--gray-300);
+        transform: translateY(-1px);
+    }
+
+    .btn-action,
+    .btn-add,
+    .btn-remove {
+        border: none;
+        border-radius: 0.75rem;
+        padding: 0.5rem 1rem;
+        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.2s ease;
+    }
+
+    .btn-add {
+        background: rgba(16, 185, 129, 0.12);
+        color: var(--success);
+    }
+
+    .btn-add:hover {
+        background: rgba(16, 185, 129, 0.2);
+        transform: translateY(-1px);
+    }
+
+    .btn-remove {
+        background: rgba(239, 68, 68, 0.12);
+        color: var(--danger);
+    }
+
+    .btn-remove:hover {
+        background: rgba(239, 68, 68, 0.2);
+        transform: translateY(-1px);
+    }
+
+    .module-list {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .module-summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.85rem 1.1rem;
+        border-radius: 1rem;
+        border: 1px solid var(--gray-200);
+        background: var(--white);
+        box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .module-summary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 18px 40px rgba(15, 23, 42, 0.12);
+    }
+
+    .module-open-btn {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        background: transparent;
+        border: none;
+        padding: 0;
+        margin: 0;
+        text-align: left;
+        flex: 1;
+        cursor: pointer;
+    }
+
+    .module-pill {
+        background: rgba(15, 23, 42, 0.08);
+        color: var(--primary);
+        font-weight: 600;
+        padding: 0.45rem 0.9rem;
+        border-radius: 999px;
+        font-size: 0.85rem;
+    }
+
+    .module-summary-text {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+    }
+
+    .module-summary-title {
+        font-weight: 600;
+        color: var(--gray-800);
+    }
+
+    .module-summary-count {
+        font-size: 0.8rem;
+        color: var(--gray-500);
+    }
+
+    .module-remove-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.55rem 0.9rem;
+    }
+
+    .module-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.45);
+        backdrop-filter: blur(6px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 3rem;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.3s ease, visibility 0.3s ease;
+        z-index: 1080;
+    }
+
+    .module-overlay.active {
+        opacity: 1;
+        visibility: visible;
+    }
+
+    .module-panel {
+        background: var(--white);
+        border-radius: 1.35rem;
+        width: min(1100px, 96vw);
+        max-height: 94vh;
+        display: flex;
+        flex-direction: column;
+        padding: 2.25rem;
+        box-shadow: 0 42px 90px rgba(15, 23, 42, 0.22);
+        transform: translateY(24px);
+        transition: transform 0.3s ease;
+    }
+
+    .module-overlay.active .module-panel {
+        transform: translateY(0);
+    }
+
+    .module-panel-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 1.75rem;
+    }
+
+    .module-panel-title {
+        margin: 0;
+        font-size: 1.45rem;
+        font-weight: 600;
+        color: var(--gray-800);
+    }
+
+    .module-body {
+        flex: 1;
+        overflow-y: auto;
+        padding-right: 0.5rem;
+    }
+
+    .panel-close-btn {
+        background: transparent;
+        border: none;
+        color: var(--gray-500);
+        font-size: 1.25rem;
+        padding: 0.25rem;
+        border-radius: 50%;
+        transition: color 0.2s ease, background 0.2s ease;
+    }
+
+    .panel-close-btn:hover {
+        color: var(--gray-800);
+        background: rgba(148, 163, 184, 0.15);
+    }
+
+    body.module-overlay-open {
+        overflow: hidden;
+    }
+
+    .lesson-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+
+    .lesson-summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border: 1px dashed var(--gray-200);
+        border-radius: 0.9rem;
+        padding: 0.8rem 1rem;
+        background: rgba(241, 245, 249, 0.6);
+        transition: border 0.2s ease, background 0.2s ease;
+    }
+
+    .lesson-summary:hover {
+        border-color: var(--gray-400);
+        background: rgba(226, 232, 240, 0.7);
+    }
+
+    .lesson-open-btn {
+        background: transparent;
+        border: none;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        flex: 1;
+        padding: 0;
+        margin: 0;
+        cursor: pointer;
+        text-align: left;
+    }
+
+    .lesson-pill {
+        background: rgba(30, 41, 59, 0.12);
+        color: var(--gray-800);
+        font-size: 0.8rem;
+        font-weight: 600;
+        padding: 0.35rem 0.75rem;
+        border-radius: 999px;
+    }
+
+    .lesson-summary-text {
+        display: flex;
+        flex-direction: column;
+        gap: 0.2rem;
+    }
+
+    .lesson-summary-title {
+        font-weight: 600;
+        color: var(--gray-800);
+    }
+
+    .lesson-summary-meta {
+        font-size: 0.75rem;
+        color: var(--gray-500);
+    }
+
+    .lesson-remove-btn {
+        border-radius: 0.7rem;
+        padding: 0.45rem 0.85rem;
+    }
+
+    .lesson-editor-modal {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.45);
+        backdrop-filter: blur(6px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.3s ease, visibility 0.3s ease;
+        z-index: 2100;
+    }
+
+    .lesson-editor-modal.active {
+        opacity: 1;
+        visibility: visible;
+    }
+
+    .lesson-editor-panel {
+        width: min(780px, 96vw);
+        max-height: 92vh;
+        display: flex;
+        flex-direction: column;
+        background: var(--white);
+        border-radius: 1.25rem;
+        padding: 2rem;
+        box-shadow: 0 40px 80px rgba(15, 23, 42, 0.2);
+        transform: translateY(24px);
+        transition: transform 0.3s ease;
+    }
+
+    .lesson-editor-modal.active .lesson-editor-panel {
+        transform: translateY(0);
+    }
+
+    .lesson-editor-body {
+        flex: 1;
+        overflow-y: auto;
+    }
+
+    .lesson-editor-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+    }
+
+    .lesson-editor-title {
+        font-size: 1.35rem;
+        font-weight: 600;
+        margin: 0;
+        color: var(--gray-800);
+    }
+
+    .lesson-editor-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.75rem;
+        margin-top: 1.5rem;
+    }
+
+    .lesson-editor-actions .btn-secondary-custom {
+        background: var(--gray-200);
+        color: var(--gray-800);
+    }
+
+    .lesson-editor-actions .btn-primary-custom {
+        background: var(--success);
+        color: var(--white);
+    }
+
+    .question-list {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .question-summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border: 1px solid var(--gray-200);
+        border-radius: 1rem;
+        padding: 0.9rem 1.1rem;
+        background: var(--white);
+        box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .question-summary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 16px 35px rgba(15, 23, 42, 0.12);
+    }
+
+    .question-open-btn {
+        border: none;
+        background: transparent;
+        padding: 0;
+        margin: 0;
+        flex: 1;
+        text-align: left;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        cursor: pointer;
+    }
+
+    .question-pill {
+        background: rgba(99, 102, 241, 0.14);
+        color: var(--info);
+        font-weight: 600;
+        padding: 0.4rem 0.8rem;
+        border-radius: 999px;
+        font-size: 0.8rem;
+    }
+
+    .question-summary-text {
+        display: flex;
+        flex-direction: column;
+        gap: 0.2rem;
+    }
+
+    .question-summary-title {
+        font-weight: 600;
+        color: var(--gray-800);
+    }
+
+    .question-summary-meta {
+        font-size: 0.75rem;
+        color: var(--gray-500);
+    }
+
+    .question-remove-btn {
+        border-radius: 0.8rem;
+        padding: 0.5rem 0.85rem;
+    }
+
+    .question-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.45);
+        backdrop-filter: blur(6px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.3s ease, visibility 0.3s ease;
+        z-index: 1085;
+    }
+
+    .question-overlay.active {
+        opacity: 1;
+        visibility: visible;
+    }
+
+    .question-panel {
+        width: min(760px, 100%);
+        max-height: 85vh;
+        overflow-y: auto;
+        background: var(--white);
+        border-radius: 1.1rem;
+        padding: 1.75rem;
+        box-shadow: 0 28px 60px rgba(15, 23, 42, 0.2);
+        transform: translateY(20px);
+        transition: transform 0.3s ease;
+    }
+
+    .question-overlay.active .question-panel {
+        transform: translateY(0);
+    }
+
+    .question-panel-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.25rem;
+    }
+
+    .question-panel-title {
+        font-size: 1.2rem;
+        font-weight: 600;
+        margin: 0;
+        color: var(--gray-800);
+    }
+
+    .answer-row {
+        background: var(--gray-50);
+    }
+
+    .module-header,
+    .lesson-header,
+    .question-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+    }
+
+    .module-title,
+    .lesson-title,
+    .question-title {
+        font-weight: 600;
+        margin: 0;
+        color: var(--gray-800);
+    }
+
+    .lessons-container,
+    .answers-container {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .answer-row {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 1rem;
+        padding: 1rem;
+        border-radius: 0.75rem;
+        border: 1px dashed var(--gray-200);
+    }
+
+    .answer-row .form-check {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin: 0;
+    }
+
+    .alert {
+        border-radius: 0.75rem;
+        border: none;
+        padding: 0.85rem 1.25rem;
+    }
+
+    .validation-summary-errors ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    .validation-message {
+        color: var(--danger);
+        font-size: 0.8rem;
+        margin-top: 0.25rem;
+    }
+</style>
+
+<div class="container-fluid mt-4">
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle me-2"></i>@TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-circle me-2"></i>@TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card dashboard-card page-header">
+                <div class="card-body">
+                    <h1>@(Model.Id.HasValue ? "Edit course" : "Create a New Course")</h1>
+                    <p>@(Model.Id.HasValue
+                        ? "Review and adjust your modules, lessons, and quiz details before publishing updates."
+                        : "Craft your course structure, add engaging modules and lessons, and attach an optional quiz – all in one smooth flow.")</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card dashboard-card">
+                <div class="card-body">
+                    <h2 class="section-title">Course Overview</h2>
+
+                    <form id="create-course-form" asp-controller="AdminDashboardCourses" asp-action="@(Model.Id.HasValue ? "EditCourse" : "CreateCourse")" method="post">
+                        @Html.AntiForgeryToken()
+                        @if (Model.Id.HasValue)
+                        {
+                            <input type="hidden" name="Id" value="@Model.Id" />
+                        }
+
+                        <div class="mb-4">
+                            @Html.ValidationSummary(false, "", new { @class = "text-danger" })
+                        </div>
+
+                        <div class="row g-4">
+                            <div class="col-lg-6">
+                                <label class="form-label" for="course-title">Course title</label>
+                                <input id="course-title" class="form-control" name="Title" value="@Model.Title" placeholder="e.g. Modern Web Development" />
+                            </div>
+                            <div class="col-lg-6">
+                                <label class="form-label" for="course-category">Category</label>
+                                <input id="course-category" class="form-control" name="Category" value="@Model.Category" placeholder="e.g. Technology" />
+                            </div>
+                            <div class="col-lg-6">
+                                <label class="form-label" for="course-level">Level</label>
+                                <input id="course-level" class="form-control" name="Level" value="@Model.Level" placeholder="e.g. Beginner" />
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label" for="course-description">Course description</label>
+                                <textarea id="course-description" class="form-control" name="Description" rows="4" placeholder="Describe the learning journey, outcomes, and target audience">@Model.Description</textarea>
+                                <div class="input-hint mt-2">Give learners a compelling overview of what they'll achieve.</div>
+                            </div>
+                        </div>
+
+                        <hr class="my-5" />
+
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h2 class="section-title mb-0">Modules &amp; Lessons</h2>
+                            <button type="button" class="btn-add" id="add-module-btn">
+                                <i class="fas fa-plus"></i> Add module
+                            </button>
+                        </div>
+
+                        <div id="modules-container" class="module-list">
+                            @for (var i = 0; i < Model.Modules.Count; i++)
+                            {
+                                var module = Model.Modules[i];
+                                <div class="module-item" data-module-index="@i">
+                                    <div class="module-summary">
+                                        <button type="button" class="module-open-btn">
+                                            <span class="module-pill">Module @(i + 1)</span>
+                                            <div class="module-summary-text">
+                                                <span class="module-summary-title">@(string.IsNullOrWhiteSpace(module.Title) ? "Untitled module" : module.Title)</span>
+                                                <span class="module-summary-count">@module.Lessons.Count lesson@(module.Lessons.Count == 1 ? string.Empty : "s")</span>
+                                            </div>
+                                        </button>
+                                        <button type="button" class="btn-remove module-remove-btn" @(Model.Modules.Count == 1 ? "disabled" : string.Empty)>
+                                            <i class="fas fa-times"></i>
+                                        </button>
+                                    </div>
+                                    <div class="module-overlay">
+                                        <div class="module-panel">
+                                            <div class="module-panel-header">
+                                                <h3 class="module-panel-title">Module @(i + 1) details</h3>
+                                                <button type="button" class="panel-close-btn" aria-label="Close module editor">
+                                                    <i class="fas fa-times"></i>
+                                                </button>
+                                            </div>
+                                            <div class="module-body">
+                                                <div class="mb-4">
+                                                    <label class="form-label">Module title</label>
+                                                    <input type="hidden" data-field="module-id" name="Modules[@i].Id" value="@module.Id" />
+                                                    <input class="form-control module-title-input" data-field="module-title" name="Modules[@i].Title" value="@module.Title" placeholder="e.g. Getting started with HTML" />
+                                                </div>
+                                                <div class="lesson-list">
+                                                    @for (var j = 0; j < module.Lessons.Count; j++)
+                                                    {
+                                                        var lesson = module.Lessons[j];
+                                                        <div class="lesson-item" data-lesson-index="@j">
+                                                            <div class="lesson-summary">
+                                                                <button type="button" class="lesson-open-btn">
+                                                                    <span class="lesson-pill">Lesson @(j + 1)</span>
+                                                                    <div class="lesson-summary-text">
+                                                                        <span class="lesson-summary-title">@(string.IsNullOrWhiteSpace(lesson.Title) ? "Untitled lesson" : lesson.Title)</span>
+                                                                        <span class="lesson-summary-meta">
+                                                                            @((!string.IsNullOrWhiteSpace(lesson.VideoUrl) ? "Video linked" : "No video yet") + " • " + (!string.IsNullOrWhiteSpace(lesson.Content) ? "Content added" : "No content"))
+                                                                        </span>
+                                                                    </div>
+                                                                </button>
+                                                                <button type="button" class="btn-remove lesson-remove-btn">
+                                                                    <i class="fas fa-minus"></i>
+                                                                </button>
+                                                            </div>
+                                                            <div class="lesson-editor-modal">
+                                                                <div class="lesson-editor-panel">
+                                                                    <div class="lesson-editor-header">
+                                                                        <h4 class="lesson-editor-title">Lesson @(j + 1) details</h4>
+                                                                        <button type="button" class="panel-close-btn lesson-close" aria-label="Close lesson editor">
+                                                                            <i class="fas fa-times"></i>
+                                                                        </button>
+                                                                    </div>
+                                                                    <div class="lesson-editor-body">
+                                                                        <div class="row g-3">
+                                                                            <div class="col-lg-6">
+                                                                                <label class="form-label">Lesson title</label>
+                                                                                <input type="hidden" data-field="lesson-id" name="Modules[@i].Lessons[@j].Id" value="@lesson.Id" />
+                                                                                <input class="form-control lesson-title-input" data-field="lesson-title" name="Modules[@i].Lessons[@j].Title" value="@lesson.Title" placeholder="Lesson headline" />
+                                                                            </div>
+                                                                            <div class="col-lg-6">
+                                                                                <label class="form-label">Video URL</label>
+                                                                                <input class="form-control lesson-video-input" data-field="lesson-video" name="Modules[@i].Lessons[@j].VideoUrl" value="@lesson.VideoUrl" placeholder="https://" />
+                                                                            </div>
+                                                                            <div class="col-12">
+                                                                                <label class="form-label">Lesson content</label>
+                                                                                <textarea class="form-control lesson-content-input" data-field="lesson-content" name="Modules[@i].Lessons[@j].Content" rows="3" placeholder="Key points, resources, or description">@lesson.Content</textarea>
+                                                                            </div>
+                                                                            <div class="col-lg-6">
+                                                                                <label class="form-label">Attachment URL</label>
+                                                                                <input class="form-control lesson-attachment-input" data-field="lesson-attachment" name="Modules[@i].Lessons[@j].AttachmentUrl" value="@lesson.AttachmentUrl" placeholder="Link to slides, docs, etc." />
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="lesson-editor-actions">
+                                                                        <button type="button" class="btn-secondary-custom lesson-close">Cancel</button>
+                                                                        <button type="button" class="btn-primary-custom lesson-confirm-btn">OK</button>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    }
+                                                </div>
+                                                <button type="button" class="btn-add add-lesson-btn">
+                                                    <i class="fas fa-plus"></i> Add lesson
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+
+                        <hr class="my-5" />
+
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h2 class="section-title mb-0">Optional Quiz</h2>
+                            <button type="button" class="btn-add" id="add-question-btn">
+                                <i class="fas fa-plus"></i> Add question
+                            </button>
+                        </div>
+
+                        <div class="row g-4 mb-4">
+                            <div class="col-lg-6">
+                                <label class="form-label" for="quiz-title">Quiz title</label>
+                                <input type="hidden" data-field="quiz-id" name="Quiz.Id" value="@Model.Quiz?.Id" />
+                                <input class="form-control" data-field="quiz-title" name="Quiz.Title" value="@Model.Quiz?.Title" placeholder="e.g. Module mastery check" />
+                            </div>
+                            <div class="col-lg-6">
+                                <label class="form-label" for="quiz-score">Passing score (%)</label>
+                                <input id="quiz-score" type="number" class="form-control" data-field="quiz-score" name="Quiz.PassingScore" value="@(Model.Quiz?.PassingScore?.ToString() ?? string.Empty)" placeholder="e.g. 70" min="0" max="100" />
+                            </div>
+                        </div>
+
+                        <div id="quiz-questions-container" class="question-list">
+                            @if (Model.Quiz?.Questions != null)
+                            {
+                                for (var q = 0; q < Model.Quiz.Questions.Count; q++)
+                                {
+                                    var question = Model.Quiz.Questions[q];
+                                    <div class="question-item" data-question-index="@q">
+                                        <div class="question-summary">
+                                            <button type="button" class="question-open-btn">
+                                                <span class="question-pill">Question @(q + 1)</span>
+                                                <div class="question-summary-text">
+                                                    <span class="question-summary-title">@(!string.IsNullOrWhiteSpace(question.Text) ? question.Text : "Untitled question")</span>
+                                                    <span class="question-summary-meta">@question.Answers.Count answer@(question.Answers.Count == 1 ? string.Empty : "s")</span>
+                                                </div>
+                                            </button>
+                                            <button type="button" class="btn-remove question-remove-btn" @(Model.Quiz.Questions.Count == 1 ? "disabled" : string.Empty)>
+                                                <i class="fas fa-times"></i>
+                                            </button>
+                                        </div>
+                                        <div class="question-overlay">
+                                            <div class="question-panel">
+                                                <div class="question-panel-header">
+                                                    <h4 class="question-panel-title">Question @(q + 1) details</h4>
+                                                    <button type="button" class="panel-close-btn question-close" aria-label="Close question editor">
+                                                        <i class="fas fa-times"></i>
+                                                    </button>
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label class="form-label">Question text</label>
+                                                    <input type="hidden" data-field="question-id" name="Quiz.Questions[@q].Id" value="@question.Id" />
+                                                    <textarea class="form-control question-text-input" data-field="question-text" name="Quiz.Questions[@q].Text" rows="2" placeholder="Ask something meaningful">@question.Text</textarea>
+                                                </div>
+                                                <div class="answers-container">
+                                                    @for (var a = 0; a < question.Answers.Count; a++)
+                                                    {
+                                                        var answer = question.Answers[a];
+                                                        <div class="answer-row" data-answer-index="@a">
+                                                            <div>
+                                                                <label class="form-label">Answer choice</label>
+                                                                <input type="hidden" data-field="answer-id" name="Quiz.Questions[@q].Answers[@a].Id" value="@answer.Id" />
+                                                                <input class="form-control answer-text-input" data-field="answer-text" name="Quiz.Questions[@q].Answers[@a].Text" value="@answer.Text" placeholder="Answer option" />
+                                                            </div>
+                                                            <div class="form-check form-switch align-self-center">
+                                                                <input class="form-check-input answer-correct-input" data-field="answer-is-correct" name="Quiz.Questions[@q].Answers[@a].IsCorrect" type="checkbox" value="true" @(answer.IsCorrect ? "checked" : string.Empty) />
+                                                                <input type="hidden" data-field="answer-hidden" name="Quiz.Questions[@q].Answers[@a].IsCorrect" value="false" />
+                                                                <label class="form-check-label">Correct</label>
+                                                            </div>
+                                                            <button type="button" class="btn-remove remove-answer-btn" @(question.Answers.Count <= 2 ? "disabled" : string.Empty)>
+                                                                <i class="fas fa-minus"></i>
+                                                            </button>
+                                                        </div>
+                                                    }
+                                                </div>
+                                                <button type="button" class="btn-add add-answer-btn">
+                                                    <i class="fas fa-plus"></i> Add answer
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            }
+                        </div>
+
+                        <div class="d-flex flex-wrap gap-3 justify-content-end mt-5">
+                            <a asp-controller="AdminDashboard" asp-action="Courses" class="btn-secondary-custom">
+                                <i class="fas fa-arrow-left me-2"></i> Back to courses
+                            </a>
+                            <button type="submit" class="btn-primary-custom">
+                                <i class="fas fa-save me-2"></i> @(Model.Id.HasValue ? "Save changes" : "Create course")
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const modulesContainer = document.getElementById('modules-container');
+    const addModuleBtn = document.getElementById('add-module-btn');
+    const quizQuestionsContainer = document.getElementById('quiz-questions-container');
+    const addQuestionBtn = document.getElementById('add-question-btn');
+    const form = document.getElementById('create-course-form');
+
+    const openModulePanel = (moduleItem) => {
+        const overlay = moduleItem.querySelector('.module-overlay');
+        if (overlay) {
+            overlay.classList.add('active');
+            document.body.classList.add('module-overlay-open');
+
+            const titleInput = overlay.querySelector('[data-field="module-title"]');
+            if (titleInput) {
+                setTimeout(() => titleInput.focus(), 120);
+            }
+        }
+    };
+
+    const closeModulePanel = (moduleItem) => {
+        const overlay = moduleItem.querySelector('.module-overlay');
+        if (overlay) {
+            overlay.classList.remove('active');
+        }
+
+        if (!modulesContainer.querySelector('.module-overlay.active')) {
+            document.body.classList.remove('module-overlay-open');
+        }
+    };
+
+    const updateModuleSummary = (moduleItem) => {
+        const titleInput = moduleItem.querySelector('[data-field="module-title"]');
+        const summaryTitle = moduleItem.querySelector('.module-summary-title');
+        const summaryCount = moduleItem.querySelector('.module-summary-count');
+
+        if (summaryTitle && titleInput) {
+            const value = titleInput.value.trim();
+            summaryTitle.textContent = value || 'Untitled module';
+        }
+
+        if (summaryCount) {
+            const lessonCount = moduleItem.querySelectorAll('.lesson-item').length;
+            summaryCount.textContent = `${lessonCount} lesson${lessonCount === 1 ? '' : 's'}`;
+        }
+    };
+
+    const updateLessonSummary = (lessonItem) => {
+        const titleInput = lessonItem.querySelector('[data-field="lesson-title"]');
+        const videoInput = lessonItem.querySelector('[data-field="lesson-video"]');
+        const contentInput = lessonItem.querySelector('[data-field="lesson-content"]');
+        const summaryTitle = lessonItem.querySelector('.lesson-summary-title');
+        const summaryMeta = lessonItem.querySelector('.lesson-summary-meta');
+
+        if (summaryTitle && titleInput) {
+            summaryTitle.textContent = titleInput.value.trim() || 'Untitled lesson';
+        }
+
+        if (summaryMeta) {
+            const videoState = videoInput && videoInput.value.trim() ? 'Video linked' : 'No video yet';
+            const contentState = contentInput && contentInput.value.trim() ? 'Content added' : 'No content';
+            summaryMeta.textContent = `${videoState} • ${contentState}`;
+        }
+    };
+
+    const openLessonPanel = (lessonItem) => {
+        const modal = lessonItem.querySelector('.lesson-editor-modal');
+        if (modal) {
+            modal.classList.add('active');
+            document.body.classList.add('module-overlay-open');
+
+            const titleInput = modal.querySelector('[data-field="lesson-title"]');
+            if (titleInput) {
+                setTimeout(() => titleInput.focus(), 120);
+            }
+        }
+    };
+
+    const closeLessonPanel = (lessonItem) => {
+        const modal = lessonItem.querySelector('.lesson-editor-modal');
+        if (modal) {
+            modal.classList.remove('active');
+        }
+
+        if (!document.querySelector('.lesson-editor-modal.active') && !document.querySelector('.module-overlay.active') && !document.querySelector('.question-overlay.active')) {
+            document.body.classList.remove('module-overlay-open');
+        }
+    };
+
+    const updateQuestionSummary = (questionItem) => {
+        const textInput = questionItem.querySelector('[data-field="question-text"]');
+        const summaryTitle = questionItem.querySelector('.question-summary-title');
+        const summaryMeta = questionItem.querySelector('.question-summary-meta');
+
+        if (summaryTitle && textInput) {
+            summaryTitle.textContent = textInput.value.trim() || 'Untitled question';
+        }
+
+        if (summaryMeta) {
+            const answerCount = questionItem.querySelectorAll('.answer-row').length;
+            summaryMeta.textContent = `${answerCount} answer${answerCount === 1 ? '' : 's'}`;
+        }
+    };
+
+    const openQuestionPanel = (questionItem) => {
+        const overlay = questionItem.querySelector('.question-overlay');
+        if (overlay) {
+            overlay.classList.add('active');
+            document.body.classList.add('module-overlay-open');
+
+            const textInput = overlay.querySelector('[data-field="question-text"]');
+            if (textInput) {
+                setTimeout(() => textInput.focus(), 120);
+            }
+        }
+    };
+
+    const closeQuestionPanel = (questionItem) => {
+        const overlay = questionItem.querySelector('.question-overlay');
+        if (overlay) {
+            overlay.classList.remove('active');
+        }
+
+        if (!document.querySelector('.question-overlay.active') && !document.querySelector('.module-overlay.active')) {
+            document.body.classList.remove('module-overlay-open');
+        }
+    };
+
+    const moduleTemplate = () => `
+        <div class="module-item" data-module-index="">
+            <div class="module-summary">
+                <button type="button" class="module-open-btn">
+                    <span class="module-pill">Module</span>
+                    <div class="module-summary-text">
+                        <span class="module-summary-title">Untitled module</span>
+                        <span class="module-summary-count">0 lessons</span>
+                    </div>
+                </button>
+                <button type="button" class="btn-remove module-remove-btn">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="module-overlay">
+                <div class="module-panel">
+                    <div class="module-panel-header">
+                        <h3 class="module-panel-title">Module details</h3>
+                        <button type="button" class="panel-close-btn" aria-label="Close module editor">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <div class="module-body">
+                        <div class="mb-4">
+                            <label class="form-label">Module title</label>
+                            <input type="hidden" data-field="module-id" />
+                            <input class="form-control module-title-input" data-field="module-title" placeholder="e.g. Getting started" />
+                        </div>
+                        <div class="lesson-list">
+                            <div class="lesson-item" data-lesson-index="0">
+                                <div class="lesson-summary">
+                                    <button type="button" class="lesson-open-btn">
+                                        <span class="lesson-pill">Lesson 1</span>
+                                        <div class="lesson-summary-text">
+                                            <span class="lesson-summary-title">Untitled lesson</span>
+                                            <span class="lesson-summary-meta">No video yet • No content</span>
+                                        </div>
+                                    </button>
+                                    <button type="button" class="btn-remove lesson-remove-btn">
+                                        <i class="fas fa-minus"></i>
+                                    </button>
+                                </div>
+                                <div class="lesson-overlay">
+                                    <div class="lesson-panel">
+                                        <div class="lesson-panel-header">
+                                            <h4 class="lesson-panel-title">Lesson 1 details</h4>
+                                            <button type="button" class="panel-close-btn lesson-close" aria-label="Close lesson editor">
+                                                <i class="fas fa-times"></i>
+                                            </button>
+                                        </div>
+                                        <div class="row g-3">
+                                            <div class="col-lg-6">
+                                                <label class="form-label">Lesson title</label>
+                                                <input type="hidden" data-field="lesson-id" />
+                                                <input class="form-control lesson-title-input" data-field="lesson-title" placeholder="Lesson headline" />
+                                            </div>
+                                            <div class="col-lg-6">
+                                                <label class="form-label">Video URL</label>
+                                                <input class="form-control lesson-video-input" data-field="lesson-video" placeholder="https://" />
+                                            </div>
+                                            <div class="col-12">
+                                                <label class="form-label">Lesson content</label>
+                                                <textarea class="form-control lesson-content-input" data-field="lesson-content" rows="3" placeholder="Key points, resources, or description"></textarea>
+                                            </div>
+                                            <div class="col-lg-6">
+                                                <label class="form-label">Attachment URL</label>
+                                                <input class="form-control lesson-attachment-input" data-field="lesson-attachment" placeholder="Link to slides, docs, etc." />
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <button type="button" class="btn-add add-lesson-btn">
+                            <i class="fas fa-plus"></i> Add lesson
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>`;
+
+    const answerTemplate = () => `
+        <div class="answer-row" data-answer-index="">
+            <div>
+                <label class="form-label">Answer choice</label>
+                <input type="hidden" data-field="answer-id" />
+                <input class="form-control answer-text-input" data-field="answer-text" placeholder="Answer option" />
+            </div>
+            <div class="form-check form-switch align-self-center">
+                <input class="form-check-input answer-correct-input" data-field="answer-is-correct" type="checkbox" value="true" />
+                <input type="hidden" data-field="answer-hidden" value="false" />
+                <label class="form-check-label">Correct</label>
+            </div>
+            <button type="button" class="btn-remove remove-answer-btn">
+                <i class="fas fa-minus"></i>
+            </button>
+        </div>`;
+
+    const questionTemplate = () => `
+        <div class="question-item" data-question-index="">
+            <div class="question-summary">
+                <button type="button" class="question-open-btn">
+                    <span class="question-pill">Question</span>
+                    <div class="question-summary-text">
+                        <span class="question-summary-title">Untitled question</span>
+                        <span class="question-summary-meta">2 answers</span>
+                    </div>
+                </button>
+                <button type="button" class="btn-remove question-remove-btn">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="question-overlay">
+                <div class="question-panel">
+                    <div class="question-panel-header">
+                        <h4 class="question-panel-title">Question details</h4>
+                        <button type="button" class="panel-close-btn question-close" aria-label="Close question editor">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Question text</label>
+                        <input type="hidden" data-field="question-id" />
+                        <textarea class="form-control question-text-input" data-field="question-text" rows="2" placeholder="Ask something meaningful"></textarea>
+                    </div>
+                    <div class="answers-container">
+                        ${answerTemplate()}
+                        ${answerTemplate()}
+                    </div>
+                    <button type="button" class="btn-add add-answer-btn">
+                        <i class="fas fa-plus"></i> Add answer
+                    </button>
+                </div>
+            </div>
+        </div>`;
+
+    const reindexModules = () => {
+        const moduleItems = modulesContainer.querySelectorAll('.module-item');
+        moduleItems.forEach((moduleItem, moduleIndex) => {
+            moduleItem.dataset.moduleIndex = moduleIndex;
+
+            const pill = moduleItem.querySelector('.module-pill');
+            if (pill) {
+                pill.textContent = `Module ${moduleIndex + 1}`;
+            }
+
+            const panelTitle = moduleItem.querySelector('.module-panel-title');
+            if (panelTitle) {
+                panelTitle.textContent = `Module ${moduleIndex + 1} details`;
+            }
+
+            const moduleIdInput = moduleItem.querySelector('[data-field="module-id"]');
+            if (moduleIdInput) {
+                moduleIdInput.name = `Modules[${moduleIndex}].Id`;
+            }
+
+            const moduleTitle = moduleItem.querySelector('[data-field="module-title"]');
+            if (moduleTitle) {
+                moduleTitle.name = `Modules[${moduleIndex}].Title`;
+            }
+
+            const removeModuleBtn = moduleItem.querySelector('.module-remove-btn');
+            if (removeModuleBtn) {
+                removeModuleBtn.disabled = moduleItems.length <= 1;
+            }
+
+            const lessonItems = moduleItem.querySelectorAll('.lesson-item');
+            lessonItems.forEach((lessonItem, lessonIndex) => {
+                lessonItem.dataset.lessonIndex = lessonIndex;
+
+                const lessonPill = lessonItem.querySelector('.lesson-pill');
+                if (lessonPill) {
+                    lessonPill.textContent = `Lesson ${lessonIndex + 1}`;
+                }
+
+                const lessonPanelTitle = lessonItem.querySelector('.lesson-panel-title');
+                if (lessonPanelTitle) {
+                    lessonPanelTitle.textContent = `Lesson ${lessonIndex + 1} details`;
+                }
+
+                const lessonIdInput = lessonItem.querySelector('[data-field="lesson-id"]');
+                if (lessonIdInput) {
+                    lessonIdInput.name = `Modules[${moduleIndex}].Lessons[${lessonIndex}].Id`;
+                }
+
+                const titleInput = lessonItem.querySelector('[data-field="lesson-title"]');
+                if (titleInput) {
+                    titleInput.name = `Modules[${moduleIndex}].Lessons[${lessonIndex}].Title`;
+                }
+
+                const videoInput = lessonItem.querySelector('[data-field="lesson-video"]');
+                if (videoInput) {
+                    videoInput.name = `Modules[${moduleIndex}].Lessons[${lessonIndex}].VideoUrl`;
+                }
+
+                const contentInput = lessonItem.querySelector('[data-field="lesson-content"]');
+                if (contentInput) {
+                    contentInput.name = `Modules[${moduleIndex}].Lessons[${lessonIndex}].Content`;
+                }
+
+                const attachmentInput = lessonItem.querySelector('[data-field="lesson-attachment"]');
+                if (attachmentInput) {
+                    attachmentInput.name = `Modules[${moduleIndex}].Lessons[${lessonIndex}].AttachmentUrl`;
+                }
+
+                const removeLessonBtn = lessonItem.querySelector('.lesson-remove-btn');
+                if (removeLessonBtn) {
+                    removeLessonBtn.disabled = false;
+                }
+
+                updateLessonSummary(lessonItem);
+            });
+
+            updateModuleSummary(moduleItem);
+        });
+    };
+
+    const reindexQuiz = () => {
+        const quizTitle = document.querySelector('[data-field="quiz-title"]');
+        if (quizTitle) {
+            quizTitle.name = 'Quiz.Title';
+        }
+        const quizScore = document.querySelector('[data-field="quiz-score"]');
+        if (quizScore) {
+            quizScore.name = 'Quiz.PassingScore';
+        }
+
+        const questionItems = quizQuestionsContainer.querySelectorAll('.question-item');
+        questionItems.forEach((questionItem, questionIndex) => {
+            questionItem.dataset.questionIndex = questionIndex;
+
+            const questionPill = questionItem.querySelector('.question-pill');
+            if (questionPill) {
+                questionPill.textContent = `Question ${questionIndex + 1}`;
+            }
+
+            const questionPanelTitle = questionItem.querySelector('.question-panel-title');
+            if (questionPanelTitle) {
+                questionPanelTitle.textContent = `Question ${questionIndex + 1} details`;
+            }
+
+            const questionIdInput = questionItem.querySelector('[data-field="question-id"]');
+            if (questionIdInput) {
+                questionIdInput.name = `Quiz.Questions[${questionIndex}].Id`;
+            }
+
+            const questionText = questionItem.querySelector('[data-field="question-text"]');
+            if (questionText) {
+                questionText.name = `Quiz.Questions[${questionIndex}].Text`;
+            }
+
+            const removeQuestionBtn = questionItem.querySelector('.question-remove-btn');
+            if (removeQuestionBtn) {
+                removeQuestionBtn.disabled = questionItems.length <= 1;
+            }
+
+            const answerRows = questionItem.querySelectorAll('.answer-row');
+            answerRows.forEach((answerRow, answerIndex) => {
+                answerRow.dataset.answerIndex = answerIndex;
+                const answerIdInput = answerRow.querySelector('[data-field="answer-id"]');
+                if (answerIdInput) {
+                    answerIdInput.name = `Quiz.Questions[${questionIndex}].Answers[${answerIndex}].Id`;
+                }
+
+                const answerText = answerRow.querySelector('[data-field="answer-text"]');
+                if (answerText) {
+                    answerText.name = `Quiz.Questions[${questionIndex}].Answers[${answerIndex}].Text`;
+                }
+
+                const answerHidden = answerRow.querySelector('[data-field="answer-hidden"]');
+                if (answerHidden) {
+                    answerHidden.name = `Quiz.Questions[${questionIndex}].Answers[${answerIndex}].IsCorrect`;
+                }
+
+                const answerCheckbox = answerRow.querySelector('[data-field="answer-is-correct"]');
+                if (answerCheckbox) {
+                    answerCheckbox.name = `Quiz.Questions[${questionIndex}].Answers[${answerIndex}].IsCorrect`;
+                }
+
+                const removeAnswerBtn = answerRow.querySelector('.remove-answer-btn');
+                if (removeAnswerBtn) {
+                    removeAnswerBtn.disabled = answerRows.length <= 2;
+                }
+            });
+
+            updateQuestionSummary(questionItem);
+        });
+    };
+
+    addModuleBtn.addEventListener('click', () => {
+        modulesContainer.insertAdjacentHTML('beforeend', moduleTemplate());
+        const newModule = modulesContainer.lastElementChild;
+        reindexModules();
+        if (newModule) {
+            const moduleIdInput = newModule.querySelector('[data-field="module-id"]');
+            if (moduleIdInput) {
+                moduleIdInput.value = '';
+            }
+        }
+    });
+
+    modulesContainer.addEventListener('click', (event) => {
+        const moduleItem = event.target.closest('.module-item');
+
+        const openButton = event.target.closest('.module-open-btn');
+        if (openButton && moduleItem) {
+            openModulePanel(moduleItem);
+            return;
+        }
+
+        const closeButton = event.target.closest('.panel-close-btn');
+        if (closeButton && moduleItem && !closeButton.classList.contains('lesson-close')) {
+            closeModulePanel(moduleItem);
+            return;
+        }
+
+        if (event.target.classList.contains('module-overlay')) {
+            const overlayModule = event.target.closest('.module-item');
+            if (overlayModule) {
+                closeModulePanel(overlayModule);
+            }
+            return;
+        }
+
+        const lessonItem = event.target.closest('.lesson-item');
+        if (lessonItem) {
+            const lessonOpen = event.target.closest('.lesson-open-btn');
+            if (lessonOpen) {
+                openLessonPanel(lessonItem);
+                return;
+            }
+
+            const lessonClose = event.target.closest('.lesson-close');
+            if (lessonClose) {
+                closeLessonPanel(lessonItem);
+                return;
+            }
+
+            const lessonConfirm = event.target.closest('.lesson-confirm-btn');
+            if (lessonConfirm) {
+                updateLessonSummary(lessonItem);
+                closeLessonPanel(lessonItem);
+                reindexModules();
+                return;
+            }
+
+            if (event.target.classList.contains('lesson-editor-modal')) {
+                closeLessonPanel(lessonItem);
+                return;
+            }
+        }
+
+        const addLessonButton = event.target.closest('.add-lesson-btn');
+        if (addLessonButton && moduleItem) {
+            const lessonList = moduleItem.querySelector('.lesson-list');
+            if (lessonList) {
+                lessonList.insertAdjacentHTML('beforeend', `
+                    <div class="lesson-item" data-lesson-index="">
+                        <div class="lesson-summary">
+                            <button type="button" class="lesson-open-btn">
+                                <span class="lesson-pill">Lesson</span>
+                                <div class="lesson-summary-text">
+                                    <span class="lesson-summary-title">Untitled lesson</span>
+                                    <span class="lesson-summary-meta">No video yet • No content</span>
+                                </div>
+                            </button>
+                            <button type="button" class="btn-remove lesson-remove-btn">
+                                <i class="fas fa-minus"></i>
+                            </button>
+                        </div>
+                        <div class="lesson-editor-modal">
+                            <div class="lesson-editor-panel">
+                                <div class="lesson-editor-header">
+                                    <h4 class="lesson-editor-title">Lesson details</h4>
+                                    <button type="button" class="panel-close-btn lesson-close" aria-label="Close lesson editor">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                                <div class="lesson-editor-body">
+                                    <div class="row g-3">
+                                        <div class="col-lg-6">
+                                            <label class="form-label">Lesson title</label>
+                                            <input type="hidden" data-field="lesson-id" />
+                                            <input class="form-control lesson-title-input" data-field="lesson-title" placeholder="Lesson headline" />
+                                        </div>
+                                        <div class="col-lg-6">
+                                            <label class="form-label">Video URL</label>
+                                            <input class="form-control lesson-video-input" data-field="lesson-video" placeholder="https://" />
+                                        </div>
+                                        <div class="col-12">
+                                            <label class="form-label">Lesson content</label>
+                                            <textarea class="form-control lesson-content-input" data-field="lesson-content" rows="3" placeholder="Key points, resources, or description"></textarea>
+                                        </div>
+                                        <div class="col-lg-6">
+                                            <label class="form-label">Attachment URL</label>
+                                            <input class="form-control lesson-attachment-input" data-field="lesson-attachment" placeholder="Link to slides, docs, etc." />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="lesson-editor-actions">
+                                    <button type="button" class="btn-secondary-custom lesson-close">Cancel</button>
+                                    <button type="button" class="btn-primary-custom lesson-confirm-btn">OK</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>`);
+                const newLesson = lessonList.lastElementChild;
+                reindexModules();
+                if (newLesson) {
+                    const lessonIdInput = newLesson.querySelector('[data-field="lesson-id"]');
+                    if (lessonIdInput) {
+                        lessonIdInput.value = '';
+                    }
+                    openLessonPanel(newLesson);
+                }
+            }
+            return;
+        }
+
+        const removeLessonButton = event.target.closest('.lesson-remove-btn');
+        if (removeLessonButton) {
+            const moduleItemForRemoval = removeLessonButton.closest('.module-item');
+            const lessonList = moduleItemForRemoval?.querySelector('.lesson-list');
+            const lessonItemToRemove = removeLessonButton.closest('.lesson-item');
+
+            if (lessonList && lessonItemToRemove) {
+                closeLessonPanel(lessonItemToRemove);
+                lessonItemToRemove.remove();
+                reindexModules();
+            }
+            return;
+        }
+
+        const removeModuleButton = event.target.closest('.module-remove-btn');
+        if (removeModuleButton) {
+            const modules = modulesContainer.querySelectorAll('.module-item');
+            if (modules.length > 1) {
+                removeModuleButton.closest('.module-item').remove();
+                reindexModules();
+            }
+            if (!modulesContainer.querySelector('.module-overlay.active')) {
+                document.body.classList.remove('module-overlay-open');
+            }
+            return;
+        }
+    });
+
+    modulesContainer.addEventListener('input', (event) => {
+        if (event.target.matches('[data-field="module-title"]')) {
+            const moduleItem = event.target.closest('.module-item');
+            if (moduleItem) {
+                updateModuleSummary(moduleItem);
+            }
+        }
+
+        if (event.target.matches('[data-field="lesson-title"], [data-field="lesson-video"], [data-field="lesson-content"]')) {
+            const lessonItem = event.target.closest('.lesson-item');
+            if (lessonItem) {
+                updateLessonSummary(lessonItem);
+            }
+        }
+    });
+
+    addQuestionBtn.addEventListener('click', () => {
+        quizQuestionsContainer.insertAdjacentHTML('beforeend', questionTemplate());
+        const newQuestion = quizQuestionsContainer.lastElementChild;
+        reindexQuiz();
+        if (newQuestion) {
+            const questionIdInput = newQuestion.querySelector('[data-field="question-id"]');
+            if (questionIdInput) {
+                questionIdInput.value = '';
+            }
+            const answerIds = newQuestion.querySelectorAll('[data-field="answer-id"]');
+            answerIds.forEach((input) => {
+                input.value = '';
+            });
+            openQuestionPanel(newQuestion);
+        }
+    });
+
+    quizQuestionsContainer.addEventListener('click', (event) => {
+        const questionItem = event.target.closest('.question-item');
+        if (questionItem) {
+            const openQuestion = event.target.closest('.question-open-btn');
+            if (openQuestion) {
+                openQuestionPanel(questionItem);
+                return;
+            }
+
+            const closeQuestion = event.target.closest('.question-close');
+            if (closeQuestion) {
+                closeQuestionPanel(questionItem);
+                return;
+            }
+
+            if (event.target.classList.contains('question-overlay')) {
+                closeQuestionPanel(questionItem);
+                return;
+            }
+        }
+
+        const removeQuestionButton = event.target.closest('.question-remove-btn');
+        if (removeQuestionButton) {
+            if (quizQuestionsContainer.querySelectorAll('.question-item').length > 1) {
+                removeQuestionButton.closest('.question-item').remove();
+                reindexQuiz();
+            }
+            return;
+        }
+
+        const addAnswerButton = event.target.closest('.add-answer-btn');
+        if (addAnswerButton) {
+            const questionItemTarget = addAnswerButton.closest('.question-item');
+            const answersContainer = questionItemTarget.querySelector('.answers-container');
+            answersContainer.insertAdjacentHTML('beforeend', answerTemplate());
+            const newAnswer = answersContainer.lastElementChild;
+            if (newAnswer) {
+                const answerIdInput = newAnswer.querySelector('[data-field="answer-id"]');
+                if (answerIdInput) {
+                    answerIdInput.value = '';
+                }
+            }
+            reindexQuiz();
+            return;
+        }
+
+        const removeAnswerButton = event.target.closest('.remove-answer-btn');
+        if (removeAnswerButton) {
+            const questionItemTarget = removeAnswerButton.closest('.question-item');
+            const answersContainer = questionItemTarget.querySelector('.answers-container');
+            if (answersContainer.querySelectorAll('.answer-row').length > 2) {
+                removeAnswerButton.closest('.answer-row').remove();
+                reindexQuiz();
+            }
+            return;
+        }
+    });
+
+    quizQuestionsContainer.addEventListener('input', (event) => {
+        if (event.target.matches('[data-field="question-text"]')) {
+            const questionItem = event.target.closest('.question-item');
+            if (questionItem) {
+                updateQuestionSummary(questionItem);
+            }
+        }
+    });
+
+    form.addEventListener('submit', () => {
+        reindexModules();
+        reindexQuiz();
+    });
+
+    reindexModules();
+    reindexQuiz();
+});
+</script>
+
+<!-- Font Awesome for icons -->
+<script src="https://kit.fontawesome.com/your-kit-code.js" crossorigin="anonymous"></script>

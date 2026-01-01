@@ -1,0 +1,380 @@
+@model FakeCoursera.Models.User
+@{
+    ViewData["Title"] = "Manage";
+}
+
+<header>
+    <nav class="navbar navbar-expand-lg navbar-custom">
+        <div class="container-fluid">
+            <a class="navbar-brand" asp-area="" asp-controller="Account" asp-action="AdminDashboard">
+                <i class="fas fa-graduation-cap me-2"></i>FakeCoursera Admin
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
+                    aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="navbar-collapse collapse d-lg-inline-flex justify-content-between">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="Account" asp-action="AdminDashboard">
+                            <i class="fas fa-tachometer-alt me-1"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" asp-controller="AdminDashboard" asp-action="Manage">
+                            <i class="fas fa-wrench me-1"></i> Manage
+                        </a>
+                    </li>
+                </ul>
+                <div class="d-flex align-items-center">
+                    <span class="user-info me-3">
+                        <i class="fas fa-user-circle me-1"></i> @Model.Username
+                    </span>
+                    <a asp-controller="Account" asp-action="AdminProfile" class="btn btn-outline-light">
+                        <i class="fas fa-user"></i> Profile
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+</header>
+
+<style>
+    @@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+    
+    * {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+    
+    body {
+        background: #f8fafc;
+        color: #1e293b;
+    }
+    
+    /* Modern color palette */
+    :root {
+        --primary: #0f172a;
+        --primary-light: #1e293b;
+        --secondary: #64748b;
+        --accent: #f59e0b;
+        --success: #10b981;
+        --danger: #ef4444;
+        --warning: #f59e0b;
+        --info: #3b82f6;
+        --white: #ffffff;
+        --gray-50: #f8fafc;
+        --gray-100: #f1f5f9;
+        --gray-200: #e2e8f0;
+        --gray-300: #cbd5e1;
+        --gray-400: #94a3b8;
+        --gray-500: #64748b;
+        --gray-600: #475569;
+        --gray-700: #334155;
+        --gray-800: #1e293b;
+        --gray-900: #0f172a;
+    }
+    
+    /* Navbar styling */
+    .navbar-custom {
+        background: var(--white);
+        border-bottom: 1px solid var(--gray-200);
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        padding: 1rem 0;
+    }
+    
+    .navbar-brand {
+        font-weight: 600;
+        font-size: 1.25rem;
+        color: var(--gray-900) !important;
+        transition: opacity 0.2s ease;
+    }
+    
+    .navbar-brand:hover {
+        opacity: 0.8;
+    }
+    
+    .nav-link {
+        color: var(--gray-600) !important;
+        font-weight: 500;
+        padding: 0.5rem 1rem !important;
+        border-radius: 0.5rem;
+        transition: all 0.2s ease;
+        margin: 0 0.25rem;
+    }
+    
+    .nav-link:hover, .nav-link.active {
+        color: var(--primary) !important;
+        background: var(--gray-100);
+    }
+    
+    /* Page header */
+    .page-header {
+        background: linear-gradient(135deg, var(--gray-900) 0%, var(--gray-800) 100%);
+        color: var(--white);
+        border-radius: 1.25rem;
+        padding: 2.5rem;
+        margin-bottom: 2rem;
+    }
+    
+    .page-header h1 {
+        font-weight: 600;
+        font-size: 2.25rem;
+        margin-bottom: 0.5rem;
+    }
+    
+    .page-header p {
+        opacity: 0.9;
+        font-size: 1.125rem;
+        margin: 0;
+    }
+    
+    /* Model cards */
+    .model-card {
+        border: none;
+        border-radius: 1rem;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        background: var(--white);
+        overflow: hidden;
+        cursor: pointer;
+        height: 100%;
+    }
+    
+    .model-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+    }
+    
+    .model-card-body {
+        padding: 2rem;
+        text-align: center;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+    
+    .model-icon {
+        width: 80px;
+        height: 80px;
+        border-radius: 1.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.5rem;
+        margin: 0 auto 1.5rem;
+        transition: all 0.3s ease;
+    }
+    
+    .model-card:hover .model-icon {
+        transform: scale(1.1);
+    }
+    
+    .model-name {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: var(--gray-900);
+        margin-bottom: 0.5rem;
+    }
+    
+    .model-description {
+        color: var(--gray-600);
+        font-size: 0.875rem;
+        margin-bottom: 1rem;
+        line-height: 1.5rem;
+    }
+    
+    .model-count {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--gray-500);
+        background: var(--gray-100);
+        padding: 0.5rem 1rem;
+        border-radius: 2rem;
+        display: inline-block;
+    }
+    
+    /* Icon colors */
+    .icon-primary { color: var(--primary); }
+    .icon-success { color: var(--success); }
+    .icon-warning { color: var(--warning); }
+    .icon-danger { color: var(--danger); }
+    .icon-info { color: var(--info); }
+    .icon-secondary { color: var(--secondary); }
+    
+    /* Background colors */
+    .bg-primary-light { background: rgba(15, 23, 42, 0.1); }
+    .bg-success-light { background: rgba(16, 185, 129, 0.1); }
+    .bg-warning-light { background: rgba(245, 158, 11, 0.1); }
+    .bg-danger-light { background: rgba(239, 68, 68, 0.1); }
+    .bg-info-light { background: rgba(59, 130, 246, 0.1); }
+    .bg-secondary-light { background: rgba(100, 116, 139, 0.1); }
+    
+    /* User info */
+    .user-info {
+        color: var(--gray-600);
+        font-weight: 500;
+    }
+    
+    /* Button styling */
+    .btn-outline-light {
+        border: 1px solid var(--gray-300);
+        color: var(--gray-700);
+        background: var(--white);
+        padding: 0.5rem 1rem;
+        border-radius: 0.5rem;
+        font-weight: 500;
+        transition: all 0.2s ease;
+    }
+    
+    .btn-outline-light:hover {
+        background: var(--gray-100);
+        border-color: var(--gray-400);
+        color: var(--gray-900);
+    }
+    
+    .focus-card {
+        border: none;
+        border-radius: 1.25rem;
+        background: linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(30, 64, 175, 0.9));
+        color: var(--white);
+        box-shadow: 0 25px 50px rgba(15, 23, 42, 0.25);
+        overflow: hidden;
+    }
+    
+    .focus-icon {
+        width: 80px;
+        height: 80px;
+        border-radius: 24px;
+        background: rgba(255, 255, 255, 0.12);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+    }
+    
+    .focus-title {
+        font-size: 1.65rem;
+        font-weight: 700;
+        margin-bottom: 0.75rem;
+    }
+    
+    .focus-text {
+        font-size: 1rem;
+        color: rgba(255, 255, 255, 0.85);
+        margin-bottom: 1.5rem;
+        line-height: 1.6rem;
+    }
+    
+    .focus-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+    }
+    
+    .btn-focus {
+        background: #22c55e;
+        color: var(--white);
+        font-weight: 600;
+        border-radius: 999px;
+        padding: 0.65rem 1.6rem;
+        border: none;
+        box-shadow: 0 12px 28px rgba(34, 197, 94, 0.35);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    
+    .btn-focus:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 18px 36px rgba(34, 197, 94, 0.4);
+    }
+    
+    .btn-ghost {
+        background: rgba(255, 255, 255, 0.12);
+        color: var(--white);
+        font-weight: 600;
+        border-radius: 999px;
+        padding: 0.65rem 1.6rem;
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        transition: background 0.2s ease, transform 0.2s ease;
+    }
+    
+    .btn-ghost:hover {
+        background: rgba(255, 255, 255, 0.2);
+        transform: translateY(-2px);
+    }
+</style>
+
+<!-- Page Header -->
+<div class="container-fluid mt-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card dashboard-card page-header">
+                <div class="card-body">
+                    <h1>Manage Models</h1>
+                    <p>Click on any model to view and manage its records, perform CRUD operations, and explore relationships.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Model Cards Grid -->
+    <div class="row">
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="card model-card" onclick="location.href='@Url.Action("Users", "AdminDashboard")'">
+                <div class="model-card-body">
+                    <div class="model-icon bg-primary-light icon-primary">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div>
+                        <h3 class="model-name">Users</h3>
+                        <p class="model-description">Manage user accounts, profiles, and authentication</p>
+                        <div class="model-count">@ViewBag.ModelCounts["Users"] users</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="card model-card" onclick="location.href='@Url.Action("Courses", "AdminDashboard")'">
+                <div class="model-card-body">
+                    <div class="model-icon bg-success-light icon-success">
+                        <i class="fas fa-book"></i>
+                    </div>
+                    <div>
+                        <h3 class="model-name">Courses</h3>
+                        <p class="model-description">Manage courses, modules, lessons, and content</p>
+                        <div class="model-count">@ViewBag.ModelCounts["Courses"] courses</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 mb-4">
+            <div class="card focus-card">
+                <div class="card-body d-flex flex-column flex-md-row align-items-start align-items-md-center gap-4">
+                    <div class="focus-icon">
+                        <i class="fas fa-magic"></i>
+                    </div>
+                    <div>
+                        <h3 class="focus-title">One course builder to rule them all</h3>
+                        <p class="focus-text">
+                            Creating or editing a course automatically unlocks the right tools for modules, lessons, quizzes,
+                            questions, answers, and certificates. Craft the learning experience in one place and we keep the rest in sync.
+                        </p>
+                        <div class="focus-actions">
+                            <a class="btn btn-focus" asp-controller="AdminDashboardCourses" asp-action="ShowCreateCourse">
+                                <i class="fas fa-plus-circle me-2"></i>Create a course
+                            </a>
+                            <a class="btn btn-ghost" asp-controller="AdminDashboard" asp-action="Courses">
+                                <i class="fas fa-layer-group me-2"></i>Manage existing courses
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Font Awesome for icons -->
+<script src="https://kit.fontawesome.com/your-kit-code.js" crossorigin="anonymous"></script>

@@ -1,0 +1,329 @@
+@model FakeCoursera.Models.ViewModels.CertificateEditViewModel
+@{
+    ViewData["Title"] = "Edit Certificate";
+    var currentUser = ViewBag.CurrentUser as FakeCoursera.Models.User;
+}
+
+<header>
+    <nav class="navbar navbar-expand-lg navbar-custom">
+        <div class="container-fluid">
+            <a class="navbar-brand" asp-area="" asp-controller="Account" asp-action="AdminDashboard">
+                <i class="fas fa-graduation-cap me-2"></i>FakeCoursera Admin
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
+                    aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="navbar-collapse collapse d-lg-inline-flex justify-content-between">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="Account" asp-action="AdminDashboard">
+                            <i class="fas fa-tachometer-alt me-1"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="AdminDashboard" asp-action="Manage">
+                            <i class="fas fa-wrench me-1"></i> Manage
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" asp-controller="AdminDashboard" asp-action="Certificates">
+                            <i class="fas fa-award me-1"></i> Certificates
+                        </a>
+                    </li>
+                </ul>
+                <div class="d-flex align-items-center">
+                    <span class="user-info me-3">
+                        <i class="fas fa-user-circle me-1"></i> @currentUser?.Username
+                    </span>
+                    <a asp-controller="Account" asp-action="AdminProfile" class="btn btn-outline-light">
+                        <i class="fas fa-user"></i> Profile
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+</header>
+
+<style>
+    @@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+    * {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+
+    body {
+        background: #f8fafc;
+        color: #1e293b;
+    }
+
+    :root {
+        --primary: #0f172a;
+        --primary-dark: #0b1324;
+        --primary-light: #1e293b;
+        --accent: #38bdf8;
+        --success: #10b981;
+        --danger: #ef4444;
+        --white: #ffffff;
+        --gray-50: #f8fafc;
+        --gray-100: #f1f5f9;
+        --gray-200: #e2e8f0;
+        --gray-300: #cbd5e1;
+        --gray-400: #94a3b8;
+        --gray-500: #64748b;
+        --gray-600: #475569;
+        --gray-700: #334155;
+        --gray-800: #1e293b;
+        --gray-900: #0f172a;
+    }
+
+    .navbar-custom {
+        background: var(--white);
+        border-bottom: 1px solid var(--gray-200);
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        padding: 1rem 0;
+    }
+
+    .navbar-brand {
+        font-weight: 600;
+        font-size: 1.25rem;
+        color: var(--gray-900) !important;
+        transition: opacity 0.2s ease;
+    }
+
+    .navbar-brand:hover {
+        opacity: 0.8;
+    }
+
+    .nav-link {
+        color: var(--gray-600) !important;
+        font-weight: 500;
+        padding: 0.5rem 1rem !important;
+        border-radius: 0.5rem;
+        transition: all 0.2s ease;
+        margin: 0 0.25rem;
+    }
+
+    .nav-link:hover, .nav-link.active {
+        color: var(--primary) !important;
+        background: var(--gray-100);
+    }
+
+    .page-header-card {
+        background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+        color: var(--white);
+        border-radius: 1.25rem;
+        border: none;
+        box-shadow: 0 20px 45px rgba(15, 23, 42, 0.35);
+    }
+
+    .page-header-card .card-body {
+        padding: 2.5rem;
+    }
+
+    .page-header-card h1 {
+        font-size: 2.25rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+
+    .page-header-card p {
+        margin: 0;
+        font-size: 1.05rem;
+        opacity: 0.85;
+    }
+
+    .dashboard-card {
+        border-radius: 1.25rem;
+        border: 1px solid var(--gray-200);
+        box-shadow: 0 18px 40px rgba(15, 23, 42, 0.12);
+        background: var(--white);
+    }
+
+    .dashboard-card .card-body {
+        padding: 2.25rem;
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: var(--gray-700);
+    }
+
+    .form-control {
+        border-radius: 0.85rem;
+        border: 1px solid var(--gray-300);
+        padding: 0.75rem 1rem;
+        transition: all 0.2s ease;
+        font-size: 0.95rem;
+    }
+
+    .form-control:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.12);
+        outline: none;
+    }
+
+    .info-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.6rem 1.1rem;
+        border-radius: 999px;
+        background: rgba(56, 189, 248, 0.12);
+        color: var(--primary);
+        font-weight: 600;
+    }
+
+    .info-pill i {
+        color: var(--accent);
+    }
+
+    .helper-text {
+        font-size: 0.85rem;
+        color: var(--gray-500);
+        margin-top: 0.4rem;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+        border: none;
+        color: var(--white);
+        font-weight: 600;
+        padding: 0.75rem 1.9rem;
+        border-radius: 999px;
+        box-shadow: 0 12px 30px rgba(15, 23, 42, 0.25);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 16px 35px rgba(15, 23, 42, 0.28);
+    }
+
+    .btn-secondary {
+        background: var(--gray-100);
+        border: 1px solid var(--gray-300);
+        color: var(--gray-700);
+        font-weight: 600;
+        padding: 0.75rem 1.6rem;
+        border-radius: 999px;
+        transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .btn-secondary:hover {
+        transform: translateY(-1px);
+        border-color: var(--gray-400);
+    }
+
+    .alert {
+        border-radius: 1rem;
+        border: none;
+        padding: 1rem 1.4rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-bottom: 1.5rem;
+        box-shadow: 0 12px 30px rgba(15, 23, 42, 0.12);
+    }
+
+    .section-title {
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--gray-500);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        margin-bottom: 0.65rem;
+    }
+
+    .actions-bar {
+        margin-top: 2.25rem;
+    }
+
+    @@media (max-width: 768px) {
+        .page-header-card .card-body,
+        .dashboard-card .card-body {
+            padding: 1.75rem;
+        }
+
+        .actions-bar {
+            flex-direction: column;
+        }
+
+        .actions-bar .btn-secondary,
+        .actions-bar .btn-primary {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>
+
+<div class="container-fluid mt-4">
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-circle"></i>@TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card dashboard-card page-header-card">
+                <div class="card-body">
+                    <h1>Edit certificate</h1>
+                    <p>Update certificate details, or keep records aligned with the latest milestones.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-12 col-xl-7">
+            <div class="card dashboard-card">
+                <div class="card-body">
+                    <form asp-controller="AdminDashboardCertificates" asp-action="Edit" method="post">
+                        @Html.AntiForgeryToken()
+                        @Html.ValidationSummary(false, "", new { @class = "text-danger" })
+                        <input type="hidden" asp-for="Id" />
+
+                        <div class="row g-4 mb-3">
+                            <div class="col-md-6">
+                                <span class="section-title">Learner</span>
+                                <div class="info-pill"><i class="fas fa-user-graduate"></i>@Model.UserName</div>
+                            </div>
+                            <div class="col-md-6">
+                                <span class="section-title">Course</span>
+                                <div class="info-pill"><i class="fas fa-book-open"></i>@Model.CourseTitle</div>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="CertificateUrl" class="form-label"></label>
+                            <input asp-for="CertificateUrl" class="form-control" placeholder="https://example.com/certificates/12345" />
+                            <span asp-validation-for="CertificateUrl" class="text-danger"></span>
+                            <div class="helper-text">Provide a secure, shareable link to the certificate file issued for this learner.</div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="IssuedDate" class="form-label"></label>
+                            <input asp-for="IssuedDate" type="date" class="form-control" />
+                            <span asp-validation-for="IssuedDate" class="text-danger"></span>
+                        </div>
+
+                        <div class="actions-bar d-flex flex-wrap gap-2 justify-content-end">
+                            <a asp-controller="AdminDashboardCertificates" asp-action="Index" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>Back to certificates
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-2"></i>Save changes
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Font Awesome for icons -->
+<script src="https://kit.fontawesome.com/your-kit-code.js" crossorigin="anonymous"></script>

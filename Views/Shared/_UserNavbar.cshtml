@@ -1,0 +1,207 @@
+@model FakeCoursera.Models.ViewModels.UserNavbarViewModel
+@{
+    var nav = Model ?? new FakeCoursera.Models.ViewModels.UserNavbarViewModel();
+}
+
+<style>
+    @@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap');
+
+    .user-navbar * {
+        font-family: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+
+    :root {
+        --fc-bg: #0d0d11;
+        --fc-surface: #15151d;
+        --fc-surface-alt: #1c1c27;
+        --fc-border: #2a2a38;
+        --fc-accent: #c1121f;
+        --fc-accent-strong: #e12b38;
+        --fc-accent-light: rgba(193, 18, 31, 0.16);
+        --fc-text: #f5f5f7;
+        --fc-muted: #9ea3b4;
+    }
+
+    .user-navbar {
+        background: var(--fc-surface);
+        color: var(--fc-text);
+        border: 1px solid var(--fc-border);
+        border-radius: 18px;
+        box-shadow: 0 16px 32px rgba(0, 0, 0, 0.45);
+        margin: 1.25rem auto 0;
+        max-width: 1120px;
+        padding: 0.35rem 0.75rem;
+    }
+
+    .user-navbar .navbar-brand {
+        font-weight: 700;
+        font-size: 1.25rem;
+        color: var(--fc-text) !important;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .user-navbar .navbar-brand span {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        background: var(--fc-accent);
+        color: var(--fc-text);
+        font-weight: 800;
+        letter-spacing: 0.04em;
+    }
+
+    .user-navbar .brand-lines {
+        display: flex;
+        flex-direction: column;
+        line-height: 1.15;
+    }
+
+    .user-navbar .brand-tagline {
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 0.22em;
+        color: var(--fc-muted);
+    }
+
+    .user-navbar .nav-link {
+        color: rgba(245, 245, 247, 0.72) !important;
+        font-weight: 600;
+        padding: 0.55rem 0.95rem !important;
+        border-radius: 14px;
+        margin: 0 0.35rem;
+        transition: all 0.2s ease;
+    }
+
+    .user-navbar .nav-link.active,
+    .user-navbar .nav-link:hover {
+        color: var(--fc-text) !important;
+        background: var(--fc-accent);
+        box-shadow: 0 12px 26px rgba(187, 38, 73, 0.35);
+    }
+
+    .user-navbar .nav-profile {
+        display: flex;
+        align-items: center;
+        gap: 0.85rem;
+        color: rgba(245, 245, 247, 0.82);
+        font-weight: 600;
+    }
+
+    .user-navbar .nav-profile-avatar {
+        width: 46px;
+        height: 46px;
+        border-radius: 14px;
+        background: var(--fc-accent-light);
+        border: 1px solid rgba(193, 18, 31, 0.35);
+        display: grid;
+        place-items: center;
+        font-size: 1.05rem;
+        color: var(--fc-accent-strong);
+        font-weight: 700;
+    }
+
+    .user-navbar .btn-outline-light {
+        border-radius: 14px;
+        border: 1px solid var(--fc-border);
+        color: var(--fc-text);
+        background: rgba(255, 255, 255, 0.04);
+        padding: 0.48rem 1.05rem;
+        font-weight: 600;
+        transition: all 0.2s ease;
+    }
+
+    .user-navbar .btn-outline-light:hover {
+        background: var(--fc-accent);
+        border-color: var(--fc-accent);
+        color: var(--fc-text);
+        box-shadow: 0 12px 26px rgba(193, 18, 31, 0.35);
+    }
+
+    .user-navbar .logout-form button {
+        border: none;
+        background: none;
+        color: rgba(245, 245, 247, 0.6);
+        font-weight: 500;
+        transition: color 0.2s ease;
+    }
+
+    .user-navbar .logout-form button:hover {
+        color: var(--fc-text);
+    }
+
+    @@media (max-width: 992px) {
+        .user-navbar .nav-profile {
+            margin-top: 1rem;
+        }
+
+        .user-navbar .navbar-collapse {
+            background: rgba(12, 12, 17, 0.92);
+            border-radius: 18px;
+            padding: 1rem;
+            margin-top: 0.75rem;
+            border: 1px solid rgba(38, 38, 53, 0.7);
+        }
+    }
+</style>
+
+<header class="user-navbar">
+    <nav class="navbar navbar-expand-lg navbar-dark container-fluid py-2">
+        <a class="navbar-brand" asp-controller="Account" asp-action="Dashboard">
+            <span>FC</span>
+            FakeCoursera
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#userNavbar"
+                aria-controls="userNavbar" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="userNavbar">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item">
+                    <a class="nav-link @(nav.ActiveTab == "dashboard" ? "active" : string.Empty)" asp-controller="Account" asp-action="Dashboard">
+                        <i class="fas fa-home me-2"></i>Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @(nav.ActiveTab == "courses" ? "active" : string.Empty)" asp-controller="Learning" asp-action="Courses">
+                        <i class="fas fa-layer-group me-2"></i>Courses
+                    </a>
+                </li>
+                @if (nav.HasCertificates)
+                {
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="Account" asp-action="Dashboard" asp-fragment="certificates">
+                            <i class="fas fa-award me-2"></i>Certificates
+                        </a>
+                    </li>
+                }
+            </ul>
+            <div class="d-flex align-items-center gap-3">
+                <div class="nav-profile">
+                    <div class="nav-profile-avatar">@((nav.Username ?? "?").FirstOrDefault())</div>
+                    <div>
+                        <div class="small text-uppercase" style="letter-spacing: 0.08em; color: rgba(249,250,251,0.5);">Learner</div>
+                        <div>@(string.IsNullOrWhiteSpace(nav.Username) ? "Guest" : nav.Username)</div>
+                    </div>
+                </div>
+                <a asp-controller="Account" asp-action="Profile" class="btn btn-outline-light d-flex align-items-center gap-2">
+                    <i class="fas fa-user"></i>
+                    Profile
+                </a>
+                <form asp-controller="Account" asp-action="Logout" method="post" class="logout-form">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="d-flex align-items-center gap-2">
+                        <i class="fas fa-sign-out-alt"></i>
+                        Logout
+                    </button>
+                </form>
+            </div>
+        </div>
+    </nav>
+</header>
+
+<script src="https://kit.fontawesome.com/63dcdf9399.js" crossorigin="anonymous"></script>

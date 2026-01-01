@@ -1,0 +1,497 @@
+@model FakeCoursera.Models.ViewModels.UserDashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+    var navModel = ViewBag.UserNav as FakeCoursera.Models.ViewModels.UserNavbarViewModel;
+}
+
+@if (navModel != null)
+{
+    @await Html.PartialAsync("~/Views/Shared/_UserNavbar.cshtml", navModel)
+}
+
+<style>
+    @@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap');
+
+    .user-dashboard * {
+        font-family: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+
+    :root {
+        --fc-bg: #0d0d11;
+        --fc-surface: #15151d;
+        --fc-surface-alt: #1b1b26;
+        --fc-border: #2a2a38;
+        --fc-border-soft: rgba(255, 255, 255, 0.06);
+        --fc-text: #f5f5f7;
+        --fc-muted: #9ea3b4;
+        --fc-accent: #c1121f;
+        --fc-accent-strong: #e12b38;
+        --fc-accent-soft: rgba(193, 18, 31, 0.18);
+        --fc-success: #2fa24f;
+        --fc-warning: #f5aa1f;
+    }
+
+    body {
+        background: var(--fc-bg) !important;
+        color: var(--fc-text);
+    }
+
+    .user-dashboard {
+        background: var(--fc-bg);
+    }
+
+    .user-dashboard .container-xl {
+        padding: 3rem 1rem 4rem;
+    }
+
+    .user-dashboard .welcome-card {
+        background: var(--fc-surface);
+        border-radius: 20px;
+        padding: 2.5rem;
+        border: 1px solid var(--fc-border);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+        position: relative;
+    }
+
+    .user-dashboard .welcome-title {
+        font-size: 2.2rem;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+    }
+
+    .user-dashboard .welcome-subtitle {
+        color: var(--fc-muted);
+        font-size: 1.05rem;
+        max-width: 520px;
+    }
+
+    .user-dashboard .humor-note {
+        margin-top: 1.5rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.75rem;
+        background: var(--fc-accent-soft);
+        border: 1px solid rgba(193, 18, 31, 0.32);
+        border-radius: 18px;
+        padding: 0.75rem 1.1rem;
+        color: var(--fc-accent-strong);
+        font-weight: 600;
+        font-size: 0.95rem;
+    }
+
+    .user-dashboard .humor-note i {
+        font-size: 1.15rem;
+    }
+
+    .user-dashboard .stat-card {
+        background: var(--fc-surface-alt);
+        border-radius: 20px;
+        padding: 1.75rem;
+        border: 1px solid var(--fc-border);
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .user-dashboard .stat-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 16px 32px rgba(8, 8, 12, 0.4);
+    }
+
+    .user-dashboard .stat-icon {
+        width: 3rem;
+        height: 3rem;
+        border-radius: 16px;
+        display: grid;
+        place-items: center;
+        background: rgba(193, 18, 31, 0.16);
+        color: var(--fc-accent-strong);
+        font-size: 1.35rem;
+        margin-bottom: 1.25rem;
+    }
+
+    .user-dashboard .stat-value {
+        font-size: 2.35rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+    }
+
+    .user-dashboard .stat-label {
+        text-transform: uppercase;
+        font-size: 0.78rem;
+        letter-spacing: 0.16em;
+        color: var(--fc-muted);
+    }
+
+    .user-dashboard .course-card {
+        background: var(--fc-surface-alt);
+        border-radius: 18px;
+        border: 1px solid var(--fc-border);
+        padding: 1.6rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1.1rem;
+        height: 100%;
+        transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .user-dashboard .course-card:hover {
+        transform: translateY(-4px);
+        border-color: rgba(193, 18, 31, 0.4);
+    }
+
+    .user-dashboard .course-title {
+        font-size: 1.2rem;
+        font-weight: 600;
+    }
+
+    .user-dashboard .progress-track {
+        height: 8px;
+        background: rgba(255, 255, 255, 0.08);
+        border-radius: 999px;
+        overflow: hidden;
+    }
+
+    .user-dashboard .progress-bar-custom {
+        height: 100%;
+        background: var(--fc-accent);
+        border-radius: 999px;
+        transition: width 0.6s ease;
+    }
+
+    .user-dashboard .badge-status {
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        border-radius: 999px;
+        padding: 0.42rem 0.85rem;
+        color: var(--fc-text);
+        font-weight: 600;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .user-dashboard .badge-completed {
+        background: rgba(47, 162, 79, 0.18);
+        color: var(--fc-success) !important;
+    }
+
+    .user-dashboard .badge-progress {
+        background: rgba(245, 170, 31, 0.18);
+        color: var(--fc-warning) !important;
+    }
+
+    .user-dashboard .course-actions a {
+        border-radius: 12px;
+        padding: 0.55rem 1.1rem;
+        font-weight: 600;
+    }
+
+    .user-dashboard .course-actions .btn-outline-light {
+        border-color: rgba(255, 255, 255, 0.14);
+        color: var(--fc-text);
+    }
+
+    .user-dashboard .course-actions .btn-outline-light:hover {
+        background: var(--fc-accent);
+        border-color: var(--fc-accent);
+    }
+
+    .user-dashboard .certificate-card {
+        border-left: 4px solid var(--fc-accent);
+        padding-left: 1.1rem;
+        background: var(--fc-surface-alt);
+        border-radius: 16px;
+    }
+
+    .user-dashboard .section-heading {
+        font-size: 1.28rem;
+        font-weight: 600;
+        margin-bottom: 1rem;
+    }
+
+    .user-dashboard .recommended-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .user-dashboard .side-panel > div:first-child {
+        margin-bottom: 1.75rem;
+    }
+
+    .user-dashboard .recommended-card {
+        background: var(--fc-surface);
+        border-radius: 16px;
+        border: 1px solid var(--fc-border);
+        padding: 1.3rem;
+    }
+
+    .user-dashboard .recommended-card .course-title {
+        font-size: 1.08rem;
+    }
+
+    .user-dashboard .empty-state {
+        border: 1px dashed rgba(255, 255, 255, 0.18);
+        border-radius: 18px;
+        text-align: center;
+        color: var(--fc-muted);
+        padding: 2rem;
+        background: rgba(21, 21, 29, 0.7);
+        color: var(--fc-muted);
+    }
+
+    .user-dashboard .empty-state strong {
+        color: var(--fc-text);
+    }
+
+    .user-dashboard .empty-state a {
+        color: var(--fc-accent-strong);
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .user-dashboard .text-subtle {
+        color: var(--fc-muted);
+        font-size: 0.95rem;
+    }
+
+    .user-dashboard .progress-summary {
+        font-size: 0.9rem;
+        color: var(--fc-muted);
+    }
+
+    .user-dashboard .meta-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        border-radius: 999px;
+        padding: 0.35rem 0.9rem;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        color: var(--fc-muted);
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        font-weight: 600;
+    }
+
+    .user-dashboard .meta-chip i {
+        color: var(--fc-accent-strong);
+    }
+
+    .user-dashboard .btn-soft-accent {
+        border-radius: 12px;
+        background: var(--fc-accent-soft);
+        color: var(--fc-accent-strong);
+        border: 1px solid rgba(193, 18, 31, 0.32);
+        font-weight: 600;
+    }
+
+    .user-dashboard .btn-soft-accent:hover {
+        background: var(--fc-accent);
+        border-color: var(--fc-accent);
+        color: var(--fc-text);
+        box-shadow: 0 12px 26px rgba(193, 18, 31, 0.3);
+    }
+
+    .user-dashboard .btn-accent {
+        border-radius: 12px;
+        background: var(--fc-accent);
+        color: var(--fc-text);
+        border: none;
+        font-weight: 600;
+    }
+
+    .user-dashboard .btn-accent:hover {
+        background: var(--fc-accent-strong);
+        color: var(--fc-text);
+        box-shadow: 0 12px 24px rgba(193, 18, 31, 0.28);
+    }
+
+    .user-dashboard .side-panel {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+
+    @@media (max-width: 992px) {
+        .user-dashboard .welcome-card {
+            padding: 2rem;
+        }
+
+        .user-dashboard .stat-card {
+            margin-bottom: 1rem;
+        }
+    }
+</style>
+
+<div class="user-dashboard">
+    <div class="container-xl">
+        <div class="welcome-card mb-5 position-relative">
+            <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center">
+                <div>
+                    <div class="welcome-title">Welcome back, @Model.Username 👋</div>
+                    <div class="welcome-subtitle mt-2">Here's the state of your learning empire. Keep the hustle alive – every finished lesson is one step closer to bragging rights at the next team meeting.</div>
+                    <div class="humor-note mt-3">
+                        <i class="fas fa-mug-hot"></i>
+                        <span>FakeCoursera: premium-ish knowledge on a thrift-store budget. Bring your curiosity, we'll bring the dad jokes.</span>
+                    </div>
+                </div>
+                <div class="text-lg-end mt-4 mt-lg-0">
+                    <div class="badge-status badge-progress text-uppercase mb-2">Active Learner</div>
+                    <div class="text-subtle" style="font-size: 0.95rem;">@DateTime.UtcNow.ToString("MMMM dd, yyyy")</div>
+                    <div class="text-subtle" style="font-size: 0.85rem;">@DateTime.UtcNow.ToString("dddd")</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4 mb-5">
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-layer-group"></i></div>
+                    <div class="stat-value">@Model.TotalEnrolled</div>
+                    <div class="stat-label">Enrolled Courses</div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-check-circle"></i></div>
+                    <div class="stat-value">@Model.CompletedCourses</div>
+                    <div class="stat-label">Completed</div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-chart-line"></i></div>
+                    <div class="stat-value">@Model.InProgressCourses</div>
+                    <div class="stat-label">In Progress</div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-award"></i></div>
+                    <div class="stat-value">@Model.CertificatesCount</div>
+                    <div class="stat-label">Certificates</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4 mb-5">
+            <div class="col-12 col-xl-8">
+                <div class="section-heading">Your Courses</div>
+                @if (Model.Courses.Any())
+                {
+                    <div class="row g-4">
+                        @foreach (var course in Model.Courses)
+                        {
+                            <div class="col-12 col-md-6">
+                                <div class="course-card">
+                                    <div class="course-title">@course.Title</div>
+                                    <div class="text-subtle">@course.Description</div>
+                                    <div class="d-flex align-items-center justify-content-between">
+                                        <span class="meta-chip">
+                                            <i class="fas fa-tag"></i> @course.Category
+                                        </span>
+                                        <span class="meta-chip">
+                                            <i class="fas fa-signal"></i> @course.Level
+                                        </span>
+                                    </div>
+                                    <div class="progress-track">
+                                        <div class="progress-bar-custom" style="width: @course.ProgressPercentage%;"></div>
+                                    </div>
+                                    <div class="d-flex align-items-center justify-content-between progress-summary">
+                                        <span>@course.CompletedLessons/@course.TotalLessons lessons</span>
+                                        <span>@course.ProgressPercentage%</span>
+                                    </div>
+                                    <div class="d-flex align-items-center justify-content-between">
+                                        @if (course.IsCompleted)
+                                        {
+                                            <span class="badge-status badge-completed">
+                                                <i class="fas fa-check me-1"></i> Completed
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge-status badge-progress">
+                                                <i class="fas fa-bolt me-1"></i> In Progress
+                                            </span>
+                                        }
+
+                                        <div class="course-actions d-flex gap-2">
+                                            <a asp-controller="Learning" asp-action="Course" asp-route-courseId="@course.CourseId" class="btn btn-sm btn-outline-light">
+                                                <i class="fas @(course.IsCompleted ? "fa-redo" : "fa-play") me-1"></i>
+                                                <span>@(course.IsCompleted ? "Review" : "Continue")</span>
+                                            </a>
+                                            @if (!string.IsNullOrEmpty(course.CertificateUrl))
+                                            {
+                                                <a href="@course.CertificateUrl" target="_blank" class="btn btn-sm btn-soft-accent">
+                                                    <i class="fas fa-award me-1"></i> Certificate
+                                                </a>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="empty-state">
+                        <i class="fas fa-layer-group fa-2x mb-3"></i>
+                        <div>You haven't enrolled in any courses yet.</div>
+                        <div class="mt-3">
+                            <a asp-controller="Learning" asp-action="Courses">Browse the catalog</a> and start learning today.
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <div class="col-12 col-xl-4 side-panel" id="certificates">
+                <div>
+                    <div class="section-heading">Achievements</div>
+                    <div class="course-card certificate-card">
+                        <div style="font-size: 1.05rem; font-weight: 600;">Certificates Earned</div>
+                        <div style="font-size: 2.3rem; font-weight: 700; color: var(--fc-accent-strong);">@Model.CertificatesCount</div>
+                        <div class="text-subtle">Look at you, collecting proof of brilliance. Download and flex responsibly.</div>
+                        <a asp-controller="Learning" asp-action="Courses" class="btn btn-soft-accent btn-sm align-self-start mt-2">
+                            <i class="fas fa-arrow-right me-2"></i> Explore more courses
+                        </a>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="section-heading">Recommended for You</div>
+                    @if (Model.RecommendedCourses.Any())
+                    {
+                        <div class="recommended-stack">
+                            @foreach (var course in Model.RecommendedCourses)
+                            {
+                                <div class="recommended-card">
+                                    <div class="course-title">@course.Title</div>
+                                    <div class="text-subtle">@course.Description</div>
+                                    <div class="d-flex align-items-center justify-content-between mt-3">
+                                        <span class="meta-chip">
+                                            <i class="fas fa-tag"></i> @course.Category
+                                        </span>
+                                        <span class="meta-chip">
+                                            <i class="fas fa-signal"></i> @course.Level
+                                        </span>
+                                    </div>
+                                    <a asp-controller="Learning" asp-action="Course" asp-route-courseId="@course.CourseId" class="btn btn-soft-accent btn-sm align-self-start mt-3">
+                                        <i class="fas fa-plus me-2"></i> Preview Course
+                                    </a>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="empty-state">
+                            <div><strong>No recommendations yet.</strong></div>
+                            <div class="mt-2">Binge a few more lessons and we'll whip up algorithm-approved picks.</div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

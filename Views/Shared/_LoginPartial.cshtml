@@ -1,0 +1,32 @@
+@inject FakeCoursera.Data.ApplicationDbContext Db
+@{
+    // Middleware already set HttpContext.User if cookie present
+    var userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+    var user   = userId == null ? null : Db.Users.Find(Convert.ToInt32(userId));
+}
+
+<ul class="navbar-nav">
+    @if (user != null)
+    {
+        <li class="nav-item">
+            <a class="nav-link text-dark" asp-controller="Progress" asp-action="Dashboard">Dashboard</a>
+        </li>
+        <li class="nav-item">
+            <button id="logout-btn" class="nav-link btn btn-link text-dark">Logout</button>
+        </li>
+    }
+    else
+    {
+        <li class="nav-item">
+            <a class="nav-link text-dark" asp-controller="Account" asp-action="Login">Connect with Google</a>
+        </li>
+    }
+</ul>
+
+<script>
+    document.getElementById("logout-btn")?.addEventListener("click", () => {
+        fetch("/Account/Logout", { method: "POST" })
+            .then(() => firebase.auth().signOut())   // sign out of Firebase too
+            .then(() => location.reload());
+    });
+</script>

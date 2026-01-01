@@ -1,0 +1,202 @@
+@model FakeCoursera.Models.ViewModels.LessonDetailViewModel
+@{
+    ViewData["Title"] = Model.Title;
+    var navModel = ViewBag.UserNav as FakeCoursera.Models.ViewModels.UserNavbarViewModel;
+}
+
+@if (navModel != null)
+{
+    @await Html.PartialAsync("~/Views/Shared/_UserNavbar.cshtml", navModel)
+}
+
+<style>
+    @@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap');
+
+    .lesson-page * {
+        font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+
+    .lesson-page {
+        background: radial-gradient(circle at top left, rgba(249, 115, 22, 0.16), transparent 55%),
+                    radial-gradient(circle at bottom right, rgba(249, 115, 22, 0.1), transparent 50%),
+                    #0b0f19;
+        min-height: 100vh;
+        color: #f9fafb;
+        padding-bottom: 4rem;
+    }
+
+    .lesson-page .container-lg {
+        padding-top: 3rem;
+    }
+
+    .lesson-header {
+        background: rgba(17, 24, 39, 0.9);
+        border-radius: 24px;
+        padding: 2.25rem;
+        border: 1px solid rgba(249, 115, 22, 0.25);
+        box-shadow: 0 24px 60px rgba(15, 23, 42, 0.4);
+    }
+
+    .lesson-header h1 {
+        font-size: 2rem;
+        font-weight: 700;
+    }
+
+    .lesson-meta span {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        background: rgba(255, 255, 255, 0.06);
+        padding: 0.35rem 0.85rem;
+        border-radius: 999px;
+        margin-right: 0.5rem;
+        margin-top: 0.5rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        font-size: 0.75rem;
+        color: #f97316;
+        font-weight: 600;
+    }
+
+    .lesson-content {
+        background: rgba(17, 24, 39, 0.85);
+        border-radius: 22px;
+        padding: 2.25rem;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        margin-top: 2rem;
+    }
+
+    .lesson-content p {
+        color: rgba(249, 250, 251, 0.72);
+        line-height: 1.7;
+        font-size: 1.02rem;
+    }
+
+    .lesson-content iframe,
+    .lesson-content video {
+        width: 100%;
+        border-radius: 16px;
+        box-shadow: 0 20px 40px rgba(15, 23, 42, 0.45);
+        margin-bottom: 1.5rem;
+    }
+
+    .lesson-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        margin-top: 2rem;
+    }
+
+    .lesson-actions .btn {
+        border-radius: 12px;
+        padding: 0.65rem 1.4rem;
+        font-weight: 600;
+    }
+
+    .lesson-actions .btn-primary {
+        background: #f97316;
+        border: none;
+        color: #0b0f19;
+    }
+
+    .lesson-actions .btn-outline-light {
+        border-color: rgba(249, 250, 251, 0.35);
+        color: #f9fafb;
+    }
+
+    .next-lesson-card {
+        background: rgba(253, 224, 71, 0.12);
+        border-left: 4px solid #facc15;
+        color: #fde68a;
+        border-radius: 18px;
+        padding: 1.25rem 1.5rem;
+        margin-top: 2rem;
+    }
+
+    .resource-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.6rem;
+        padding: 0.6rem 1.1rem;
+        border-radius: 12px;
+        background: rgba(249, 115, 22, 0.16);
+        color: #f97316;
+        font-weight: 600;
+        text-decoration: none;
+    }
+</style>
+
+<div class="lesson-page">
+    <div class="container-lg">
+        <div class="lesson-header">
+            <div class="lesson-meta mb-3">
+                <span><i class="fas fa-book"></i>@Model.CourseTitle</span>
+                <span><i class="fas fa-layer-group"></i>@Model.ModuleTitle</span>
+            </div>
+            <h1>@Model.Title</h1>
+        </div>
+
+        <div class="lesson-content">
+            @if (!string.IsNullOrWhiteSpace(Model.VideoUrl))
+            {
+                <div class="ratio ratio-16x9 mb-4">
+                    <iframe src="@Model.VideoUrl" title="@Model.Title" allowfullscreen></iframe>
+                </div>
+            }
+
+            @if (!string.IsNullOrWhiteSpace(Model.Content))
+            {
+                <div class="lesson-body">@Html.Raw(Model.Content)</div>
+            }
+            else
+            {
+                <p>No written content provided for this lesson. Watch the video or download attachments to continue.</p>
+            }
+
+            @if (!string.IsNullOrWhiteSpace(Model.AttachmentUrl))
+            {
+                <div class="mt-4">
+                    <a class="resource-link" href="@Model.AttachmentUrl" target="_blank">
+                        <i class="fas fa-file-download"></i>
+                        Download resources
+                    </a>
+                </div>
+            }
+
+            <div class="lesson-actions">
+                @if (!Model.IsCompleted)
+                {
+                    <form asp-controller="Learning" asp-action="CompleteLesson" method="post" class="d-inline">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="courseId" value="@Model.CourseId" />
+                        <input type="hidden" name="lessonId" value="@Model.LessonId" />
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-check me-2"></i>Mark as completed
+                        </button>
+                    </form>
+                }
+
+                <a asp-controller="Learning" asp-action="Course" asp-route-courseId="@Model.CourseId" class="btn btn-outline-light">
+                    <i class="fas fa-arrow-left me-2"></i>Back to course
+                </a>
+
+                @if (Model.NextLesson != null)
+                {
+                    <a asp-controller="Learning" asp-action="Lesson" asp-route-courseId="@Model.CourseId" asp-route-lessonId="@Model.NextLesson.LessonId" class="btn btn-outline-light">
+                        <i class="fas fa-arrow-right me-2"></i>Next lesson
+                    </a>
+                }
+            </div>
+
+            @if (Model.NextLesson != null)
+            {
+                <div class="next-lesson-card">
+                    <div style="font-weight: 600;">Up Next</div>
+                    <div style="font-size: 0.95rem; color: rgba(17, 23, 40, 0.85); margin-top: 0.25rem;">@Model.NextLesson.Title</div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<script src="https://kit.fontawesome.com/63dcdf9399.js" crossorigin="anonymous"></script>

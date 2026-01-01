@@ -1,0 +1,251 @@
+@{
+    ViewData["Title"] = "Connect";
+}
+
+@Html.AntiForgeryToken()
+
+<style>
+    @@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap');
+
+    .auth-page * {
+        font-family: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+
+    :root {
+        --fc-auth-bg: #0d0d11;
+        --fc-auth-surface: #15151d;
+        --fc-auth-border: #262636;
+        --fc-auth-text: #f5f5f7;
+        --fc-auth-muted: #9ea3b4;
+        --fc-auth-accent: #c1121f;
+        --fc-auth-accent-strong: #e12b38;
+    }
+
+    .auth-page {
+        min-height: calc(100vh - 6rem);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 4rem 1.5rem;
+        background: var(--fc-auth-bg);
+        position: relative;
+    }
+
+    .auth-page::before,
+    .auth-page::after {
+        content: "";
+        position: absolute;
+        width: 320px;
+        height: 320px;
+        border-radius: 32px;
+        border: 1px solid rgba(225, 43, 56, 0.18);
+        background: rgba(193, 18, 31, 0.12);
+        filter: blur(0.2px);
+        transform: rotate(7deg);
+        transition: transform 0.8s ease;
+    }
+
+    .auth-page::before {
+        top: 7%;
+        left: 6%;
+    }
+
+    .auth-page::after {
+        bottom: 7%;
+        right: 10%;
+        transform: rotate(-5deg);
+    }
+
+    .auth-card {
+        position: relative;
+        z-index: 1;
+        background: var(--fc-auth-surface);
+        border-radius: 28px;
+        padding: 3.25rem 3rem;
+        border: 1px solid var(--fc-auth-border);
+        box-shadow: 0 26px 60px rgba(0, 0, 0, 0.55);
+        max-width: 540px;
+        width: 100%;
+        display: grid;
+        gap: 2.1rem;
+        transition: transform 0.3s ease;
+    }
+
+    .auth-card:hover {
+        transform: translateY(-6px);
+    }
+
+    .auth-brand {
+        display: flex;
+        flex-direction: column;
+        gap: 0.9rem;
+    }
+
+    .auth-brand__monogram {
+        width: 64px;
+        height: 64px;
+        border-radius: 18px;
+        background: var(--fc-auth-accent);
+        color: var(--fc-auth-text);
+        display: grid;
+        place-items: center;
+        font-weight: 800;
+        font-size: 1.5rem;
+        letter-spacing: 0.04em;
+    }
+
+    .auth-title {
+        font-size: 2.6rem;
+        font-weight: 800;
+        line-height: 1.05;
+    }
+
+    .auth-quote {
+        color: var(--fc-auth-muted);
+        font-size: 0.98rem;
+        line-height: 1.6;
+        max-width: 420px;
+    }
+
+    .auth-quote strong {
+        color: var(--fc-auth-accent-strong);
+    }
+
+    .auth-actions {
+        display: grid;
+        gap: 1rem;
+    }
+
+    .auth-button {
+        border: none;
+        border-radius: 16px;
+        padding: 0.95rem 1.3rem;
+        font-weight: 700;
+        font-size: 1.05rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.7rem;
+        background: var(--fc-auth-accent);
+        color: var(--fc-auth-text);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .auth-button:hover {
+        transform: translateY(-2px);
+        background: var(--fc-auth-accent-strong);
+        box-shadow: 0 18px 42px rgba(193, 18, 31, 0.28);
+    }
+
+    .auth-button i {
+        font-size: 1.1rem;
+    }
+
+    .auth-admin-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        padding: 0.75rem 1.1rem;
+        border-radius: 14px;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        background: rgba(255, 255, 255, 0.03);
+        color: var(--fc-auth-muted);
+        font-weight: 600;
+        text-decoration: none;
+        transition: border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .auth-admin-link:hover {
+        color: var(--fc-auth-accent-strong);
+        border-color: rgba(193, 18, 31, 0.45);
+    }
+
+    .auth-footnote {
+        font-size: 0.82rem;
+        color: rgba(245, 245, 247, 0.58);
+        text-transform: uppercase;
+        letter-spacing: 0.18em;
+    }
+
+    @@media (max-width: 576px) {
+        .auth-card {
+            padding: 2.75rem 1.9rem;
+        }
+
+        .auth-title {
+            font-size: 2.2rem;
+        }
+
+        .auth-page::before,
+        .auth-page::after {
+            display: none;
+        }
+    }
+</style>
+
+<div class="auth-page">
+    <div class="auth-card">
+        <div class="auth-brand">
+            <div class="auth-brand__monogram">FC</div>
+            <div class="auth-title">Welcome to FakeCoursera</div>
+            <div class="auth-quote">“Serious learning, sensible prices.” Sign in and pick up industry-ready skills without the luxury markup.</div>
+        </div>
+
+        <div class="auth-actions">
+            <button id="google-connect" class="auth-button">
+                <i class="fab fa-google"></i>
+                Connect with Google
+            </button>
+            <span class="auth-footnote text-center">Secure Google sign-in • No hidden fees</span>
+        </div>
+
+        <a href="/Account/LoginAdmin" class="auth-admin-link">
+            <i class="fas fa-user-shield"></i>
+            Admins sneak in here
+        </a>
+    </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+<script>
+    const firebaseConfig = {
+        apiKey: "AIzaSyBm_ugzIKf2oBiB_qR7GlduXU5QlAkGsp0",
+        authDomain: "fakecoursera.firebaseapp.com",
+        projectId: "fakecoursera",
+        storageBucket: "fakecoursera.firebasestorage.app",
+        messagingSenderId: "72110832100",
+        appId: "1:72110832100:web:dea8bf97599fe0d1626ff1",
+        measurementId: "G-TP5VJZQ138"
+    };
+    firebase.initializeApp(firebaseConfig);
+
+    document.getElementById("google-connect").addEventListener("click", async () => {
+        try {
+            const provider = new firebase.auth.GoogleAuthProvider();
+            const result = await firebase.auth().signInWithPopup(provider);
+            const idToken = await result.user.getIdToken();
+
+            const response = await fetch("/Account/GoogleConnect", {
+                method: "POST",
+                headers: {
+                    'Content-Type': 'application/json',
+                    'RequestVerificationToken': document.getElementsByName('__RequestVerificationToken')[0].value
+                },
+                body: JSON.stringify({ token: idToken })
+            });
+
+            if (response.ok) {
+                window.location.href = "/Account/Dashboard";
+            } else {
+                const errorData = await response.json();
+                console.error('Authentication failed:', errorData);
+                alert(`Authentication failed: ${errorData.error || 'Unknown error'}`);
+            }
+        } catch (error) {
+            console.error('Error during authentication:', error);
+            alert(`Error: ${error.message}`);
+        }
+    });
+</script>
