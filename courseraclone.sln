@@ -1,0 +1,24 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.5.2.0
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FakeCoursera", "FakeCoursera.csproj", "{0082271F-51C9-D622-7744-6EADC5592316}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{0082271F-51C9-D622-7744-6EADC5592316}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{0082271F-51C9-D622-7744-6EADC5592316}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{0082271F-51C9-D622-7744-6EADC5592316}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{0082271F-51C9-D622-7744-6EADC5592316}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {49B2F136-DF72-411B-B61C-BEBA7DA03D49}
+	EndGlobalSection
+EndGlobal
